@@ -64,3 +64,34 @@ body > div[data-netlify-deploy-id][data-netlify-site-id]{display:none!important}
  .response-table tbody th{background:#edf6f1}
  .response-table td:before{content:attr(data-label);display:block;font-weight:700;color:var(--teal);margin-bottom:5px}
 }
+
+/* One cached atlas. Keep the original line icons until the image loads. */
+.sidebar { overflow-y:auto; }
+.nav-link .nav-icon, .stage-card .tile-icon {
+  display:grid; place-items:center; flex:none;
+}
+.nav-link .nav-icon { width:36px; height:36px; border-radius:11px; }
+.art-ready .nav-link.active .nav-icon { background:#fff; color:#173b44; }
+.sidebar .nav-link { padding:8px 10px; gap:9px; overflow-wrap:anywhere; }
+.stage-card .tile-icon { width:58px; height:58px; border-radius:17px; }
+.art-ready :is(.nav-link,.stage-card)[href="#beranda"] { --art-pos:0% 0%; }
+.art-ready :is(.nav-link,.stage-card)[href="#materi"] { --art-pos:33.333333333333336% 0%; }
+.art-ready :is(.nav-link,.stage-card)[href="#aktivitas"] { --art-pos:66.66666666666667% 0%; }
+.art-ready :is(.nav-link,.stage-card)[href="#kuis"] { --art-pos:100% 0%; }
+.art-ready :is(.nav-link,.stage-card)[href="#game"] { --art-pos:0% 50%; }
+.art-ready :is(.nav-link,.stage-card)[href="#evaluasi"] { --art-pos:33.333333333333336% 50%; }
+.art-ready :is(.nav-link,.stage-card)[href="#lab"] { --art-pos:66.66666666666667% 50%; }
+.art-ready :is(.nav-link,.stage-card)[href="#profil"] { --art-pos:100% 50%; }
+.art-ready :is(.nav-link,.stage-card)[href="#a1"] { --art-pos:0% 100%; }
+.art-ready :is(.nav-link,.stage-card)[href="#a2"] { --art-pos:33.333333333333336% 100%; }
+.art-ready :is(.nav-link,.stage-card)[href="#a3"] { --art-pos:66.66666666666667% 100%; }
+.art-ready :is(.nav-link,.stage-card)[href="#a4"] { --art-pos:100% 100%; }
+.art-ready :is(.nav-link .nav-icon,.stage-card .tile-icon) > svg { display:none; }
+.art-ready :is(.nav-link .nav-icon,.stage-card .tile-icon)::before {
+  content:""; width:100%; height:100%;
+  background:url("assets/ikon-belajar.webp") var(--art-pos) / 400% 300% no-repeat;
+}
+@media (forced-colors:active) {
+  .art-ready :is(.nav-link .nav-icon,.stage-card .tile-icon) > svg { display:block; }
+  .art-ready :is(.nav-link .nav-icon,.stage-card .tile-icon)::before { display:none; }
+}
