@@ -36,7 +36,9 @@ function navLink(id,title,icon){const active=route===id||(id==='aktivitas'&&/^a[
 function render(){
  closeIslandFullscreen();
  route=location.hash.slice(1).replace(/^\//,'')||'beranda';
- if(!C.role){root.innerHTML=loginHTML(route==='guru');return;}
+ if(!C.role){root.innerHTML=loginHTML(route==='guru');
+   if(route==='guru')root.querySelector('form')?.insertAdjacentHTML('beforebegin','<p>Masuk untuk membuka Ruang Guru dan mencoba semua aktivitas tanpa mengikuti urutan tahap.</p>');
+   return;}
  if(C.role==='teacher'){
    if(route==='guru'||!location.hash){
      previewState=null;
