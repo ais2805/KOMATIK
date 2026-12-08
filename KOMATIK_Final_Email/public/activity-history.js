@@ -1,6 +1,6 @@
 import {esc} from './core.js';
 import {stages} from './content.js';
-import {algorithmItems} from './learning.js';
+import {algorithmItems,compactTasks} from './learning.js';
 
 const fields = {
   a1: [
@@ -51,7 +51,9 @@ function answer(data, key) {
 }
 
 function table(stage, attempts, labels) {
-  return `<table class="mini-table response-table"><thead><tr><th scope="col">Pertanyaan</th>${labels.map(label=>`<th scope="col">${esc(label)}</th>`).join('')}</tr></thead><tbody>${fields[stage].map(([key,label])=>`<tr><th scope="row">${esc(label)}</th>${attempts.map((attempt,i)=>`<td data-label="${esc(labels[i])}">${esc(attempt ? answer(attempt.data,key) : 'Belum ada perbaikan')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const compact=attempts.some(a=>a?.data?.format==='inti-1');
+  const questions=compact?[compactTasks[stage].number,compactTasks[stage].explanation]:fields[stage];
+  return `<table class="mini-table response-table"><thead><tr><th scope="col">Pertanyaan</th>${labels.map(label=>`<th scope="col">${esc(label)}</th>`).join('')}</tr></thead><tbody>${questions.map(([key,label])=>`<tr><th scope="row">${esc(label)}</th>${attempts.map((attempt,i)=>`<td data-label="${esc(labels[i])}">${esc(attempt ? answer(attempt.data,key) : 'Belum ada perbaikan')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 
 export function activityHistoryHTML(records = {}) {
