@@ -30,3 +30,52 @@ test('Server awards equivalent algorithms consistently and preserves contextual 
   assert.deepEqual(device2.body.data.records.a4.initial.data.order,[1,4,3,0,2]);
  }
 });
+
+
+test('Ringkas: save and resume, two modes, immutable answers, three quiz questions, optional Games, evaluation and manual grading',async()=>{
+ const {COMPACT_FORMAT}=await import('../public/learning.js');
+ const {compactQuiz,evaluation}=await import('../public/content.js');
+ const t=setup(),{teacher,card,login,s}=await student(t);
+ let state=s.body;
+ const save=async edit=>{const d=structuredClone(state.data);edit(d);const r=await t.call({action:'save',data:d,rev:state.rev},s.cookie);assert.equal(r.status,200,JSON.stringify(r.body));state=r.body;return state;};
+ await save(d=>{d.mode='petualangan';d.done.push('materi');d.drafts.a1={format:COMPACT_FORMAT,guess:'21',reason:'Dugaan awal'}});
+ const resumed=await t.call(login);assert.equal(resumed.body.data.drafts.a1.guess,'21');
+ await save(d=>{d.records.a1={initial:{data:{...d.drafts.a1}},revisions:[],hints:[]};d.done.push('a1')});
+ await save(d=>{d.mode='serius';d.records.a1.initial.data.guess='99';d.records.a1.revisions.push({data:{format:COMPACT_FORMAT,guess:'22',reason:'Revisi'}})});
+ assert.equal(state.data.records.a1.initial.data.guess,'21');assert.equal(state.data.records.a1.revisions[0].data.guess,'22');
+ const compactAnswers={a2:{relation:'6 ke 10 dan 10 ke 14 tambah 4',downReason:'35 ke 30 dan 30 ke 25 kurang 5'},a3:{rule:'Mulai 6, tambah 4: 6+4=10, 10+4=14, lanjut 18, 22, 26',row6:'26'},a4:{conclusion:'Mulai 6, tambah 4 empat kali, jadi 22 pot'}};
+ for(const stage of ['a2','a3','a4'])await save(d=>{d.records[stage]={initial:{data:{format:COMPACT_FORMAT,...compactAnswers[stage]}},revisions:[],hints:[]};d.done.push(stage)});
+ assert.equal(compactQuiz.length,3);
+ for(let i=0;i<compactQuiz.length;i++)await save(d=>{d.quiz.format=COMPACT_FORMAT;d.quiz.attempts[i]=[{response:compactQuiz[i].key}];d.quiz.i=i+1});
+ await save(d=>d.done.push('kuis'));
+ assert.deepEqual(state.data.done,['materi','a1','a2','a3','a4','kuis']);
+ assert.equal(state.data.points.quiz,30);
+ await save(d=>d.evaluation.answers=Array.from({length:10},()=>({answer:'Jawaban asli uji',reason:'Alasan asli uji'})));
+ const result=await t.call({action:'submit',data:state.data,rev:state.rev},s.cookie);
+ assert.equal(result.status,200,JSON.stringify(result.body));state=result.body;
+ assert.equal(state.data.done.length,7);assert.ok(!state.data.done.includes('game'));
+ assert.deepEqual(state.data.evaluation.submission.payload.answers.map(a=>a.question),evaluation.map(a=>a[1]));
+ const email=await t.call({action:'email'},s.cookie);assert.equal(email.status,200);assert.equal(t.emails(),1);
+ const detail=await t.call({action:'student-detail',id:card.body.id},teacher.cookie);
+ assert.equal(detail.status,200);assert.equal(detail.body.data.evaluation.submission.payload.answers[0].answer,'Jawaban asli uji');
+ const grade=await t.call({action:'save-scores',id:card.body.id,scoreRev:detail.body.scoreRev,scores:{grades:Array(10).fill(3),notes:Array(10).fill('Uji')}},teacher.cookie);
+ assert.equal(grade.status,200,JSON.stringify(grade.body));
+ for(let i=0;i<5;i++)await save(d=>{d.game.records[i]=[{answer:missions[i].key||'Kesimpulan',reason:'Uji pengayaan'}]});
+ await save(d=>d.done.push('game'));assert.equal(state.data.done.length,8);
+ assert.equal(state.data.evaluation.submission.payload.answers[0].answer,'Jawaban asli uji');
+});
+test('Ringkas: a legacy draft cannot be converted, and an existing quiz keeps all original questions',async()=>{
+ const {COMPACT_FORMAT}=await import('../public/learning.js');
+ const t=setup(),{s}=await student(t);let d=structuredClone(s.body.data);d.done.push('materi');d.drafts.a1={small:'Draf asli',guess:'20'};
+ let r=await t.call({action:'save',data:d,rev:s.body.rev},s.cookie);assert.equal(r.status,200);
+ d=structuredClone(r.body.data);d.drafts.a1={format:COMPACT_FORMAT,guess:'22',reason:'Bukan draf asli'};
+ const rejected=await t.call({action:'save',data:d,rev:r.body.rev},s.cookie);assert.equal(rejected.status,400);
+ d=structuredClone(r.body.data);d.records.a1={initial:{data:answers.a1},revisions:[],hints:[]};d.done.push('a1');
+ for(const k of ['a2','a3','a4']){d.records[k]={initial:{data:answers[k]},revisions:[],hints:[]};d.done.push(k)}
+ r=await t.call({action:'save',data:d,rev:r.body.rev},s.cookie);assert.equal(r.status,200);
+ d=structuredClone(r.body.data);d.quiz.attempts[0]=[{response:quiz[0].key}];d.quiz.i=1;
+ r=await t.call({action:'save',data:d,rev:r.body.rev},s.cookie);assert.equal(r.status,200);
+ d=structuredClone(r.body.data);d.quiz.format=COMPACT_FORMAT;
+ assert.equal((await t.call({action:'save',data:d,rev:r.body.rev},s.cookie)).status,400);
+ assert.equal(r.body.data.quiz.attempts[0][0].correct,true);
+});

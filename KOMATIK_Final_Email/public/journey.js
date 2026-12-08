@@ -1,4 +1,4 @@
-import { esc } from './core.js';
+import { esc,coreComplete } from './core.js';
 
 export const stops = [
   ['Bekal Penjelajah',11,38,'lab'], ['Memahami Masalah',23,60,'garden'],
@@ -8,7 +8,8 @@ export const stops = [
 ];
 
 export function chartedMap(stages, state, isOpen) {
-  const current = stages.findIndex(stage => !state.done.includes(stage.id));
+  const coreDone=coreComplete(state),allDone=stages.every(s=>state.done.includes(s.id));
+  const current = coreDone?5:stages.slice(0,6).findIndex(stage => !state.done.includes(stage.id));
   // Anchor the route beneath each label, with smooth bends between consecutive stops.
   const routePoints = stops.map(([, x, y]) => [x * 10, (y + 11) * 4.4]);
   const route = routePoints.reduce((path, [x, y], i) => {
@@ -16,11 +17,11 @@ export function chartedMap(stages, state, isOpen) {
     const [px, py] = routePoints[i - 1], middle = (px + x) / 2;
     return `${path} C${middle} ${py} ${middle} ${y} ${x} ${y}`;
   }, '');
-  return `<section class="island-card" aria-label="Peta perjalanan Pulau Pola"><div class="atlas-intro"><div><span class="eyebrow">BERSAMA SI KOMA</span><h2>Pulau Pola</h2></div><button type="button" class="btn secondary small" data-action="island-fullscreen" aria-pressed="false">⛶ Layar penuh</button><div class="atlas-next">${current<0?'Seluruh tahap selesai':`Tujuan berikutnya · <strong>${stops[current][0]}</strong>`}</div></div><div class="atlas-scroll" tabindex="0" aria-label="Peta pulau. Geser ke samping pada layar kecil."><div class="atlas"><img class="map-drawing" src="assets/pulau-realistis.webp" alt=""><svg class="atlas-grid" viewBox="0 0 1000 440" aria-hidden="true"><path d="${route}" fill="none" stroke="#fff5c7" stroke-width="8" stroke-linecap="round"/><path d="${route}" fill="none" stroke="#146f67" stroke-width="3" stroke-linecap="round"/></svg><a class="map-lab" href="#lab" aria-label="Buka Laboratorium Pola, bebas dijelajahi tanpa menyelesaikan tahap"><span aria-hidden="true">⚗</span><b>Laboratorium Pola</b><small>Bebas mencoba · di luar rute</small></a>${stages.map((stage,i)=>{
+  return `<section class="island-card" aria-label="Peta perjalanan Pulau Pola"><div class="atlas-intro"><div><span class="eyebrow">BERSAMA SI KOMA</span><h2>Pulau Pola</h2></div><button type="button" class="btn secondary small" data-action="island-fullscreen" aria-pressed="false">⛶ Layar penuh</button><div class="atlas-next">${allDone?'Seluruh tahap selesai':coreDone?'Kegiatan inti selesai · Games pilihan':`Tujuan berikutnya · <strong>${stops[current][0]}</strong>`}</div></div><div class="atlas-scroll" tabindex="0" aria-label="Peta pulau. Geser ke samping pada layar kecil."><div class="atlas"><img class="map-drawing" src="assets/pulau-realistis.webp" alt=""><svg class="atlas-grid" viewBox="0 0 1000 440" aria-hidden="true"><path d="${route}" fill="none" stroke="#fff5c7" stroke-width="8" stroke-linecap="round"/><path d="${route}" fill="none" stroke="#146f67" stroke-width="3" stroke-linecap="round"/></svg><a class="map-lab" href="#lab" aria-label="Buka Laboratorium Pola, bebas dijelajahi tanpa menyelesaikan tahap"><span aria-hidden="true">⚗</span><b>Laboratorium Pola</b><small>Bebas mencoba · di luar rute</small></a>${stages.map((stage,i)=>{
     const [name,x,y]=stops[i], done=state.done.includes(stage.id),open=isOpen(stage.id);
     const status=done?'Selesai':open?'Sedang dikerjakan':'Belum tersedia';
-    return `<a class="map-pin ${done?'done':open?'ready':'locked'}" style="left:${x}%;top:${y+5}%" href="#${stage.id}" aria-label="${name}, ${stage.label}, ${status}"><b>${i+1}. ${name}</b><small>${stage.label} · ${status}</small></a>${i===(current===-1?7:current)?`<img class="map-koma" style="left:${x+5}%;top:${y+1}%" src="assets/koma-3d.webp" alt="Posisi Si KOMA">`:''}`;
-  }).join('')}</div></div><div class="atlas-footer"><span>${state.done.length} dari 8 tahap selesai</span><div class="button-row"><button class="btn" data-action="start">${state.student?'Lanjutkan belajar':'Mulai belajar'} →</button><button class="btn secondary" data-action="help">Petunjuk belajar</button></div></div></section>`;
+    return `<a class="map-pin ${done?'done':open?'ready':'locked'}" style="left:${x}%;top:${y+5}%" href="#${stage.id}" aria-label="${name}, ${stage.label}, ${status}"><b>${i+1}. ${name}</b><small>${stage.label}${stage.id==='game'?' (pilihan)':''} · ${status}</small></a>${i===(allDone?7:current)?`<img class="map-koma" style="left:${x+5}%;top:${y+1}%" src="assets/koma-3d.webp" alt="Posisi Si KOMA">`:''}`;
+  }).join('')}</div></div><div class="atlas-footer"><span>${state.done.length} dari 8 tahap selesai</span><div class="button-row">${coreDone?'':`<button class="btn" data-action="start">${state.student?'Lanjutkan belajar':'Mulai belajar'} →</button>`}<button class="btn secondary" data-action="help">Petunjuk belajar</button></div></div></section>`;
 }
 
 export function scene(kind) {
