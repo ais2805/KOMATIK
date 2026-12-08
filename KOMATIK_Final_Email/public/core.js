@@ -6,7 +6,7 @@ export function unlocked(id,state,stages,sequential=true){if(/^a[1-4]$/.test(id)
  const number=Number(id[1]);
  for(let previous=1;previous<number;previous++)if(!state.done.includes('a'+previous))return false;
  }
- if(!sequential)return true;const i=stages.findIndex(s=>s.id===id);return i<=0||stages.slice(0,i).every(s=>state.done.includes(s.id));}
+ if(!sequential)return true;const i=stages.findIndex(s=>s.id===id);return i<=0||stages.slice(0,i).every(s=>(id==='evaluasi'&&s.id==='game')||state.done.includes(s.id));}
 export function newState(){return {version:1,sessionId:uuid(),student:null,done:[],drafts:{},records:{},quiz:{i:0,attempts:{},order:[0,1,2,3]},game:{done:[],records:{},x:10,y:82},evaluation:{answers:Array.from({length:10},()=>({answer:'',reason:''})),i:0,submission:null},settings:{sound:false,motion:true}};}
 export function csvCell(v){let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
 export function evaluationCSV(payload){const rows=[['KOMATIK',payload.id],['Nama siswa',payload.student.code],['Kelas',payload.student.className],['Waktu',payload.createdAt],['Nomor','Indikator','Soal','Jawaban awal','Penjelasan','Skor guru 0–4']];payload.answers.forEach((a,i)=>rows.push([i+1,a.indicator,a.question,a.answer,a.reason,'']));return '\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');}
