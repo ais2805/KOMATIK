@@ -56,3 +56,35 @@ export function rememberHint(draft, record, stage, step, at = new Date().toISOSt
   if (record) record.hints = [...(record.hints || []), entry].slice(-100);
   return entry;
 }
+
+export const compactTasks = {
+  a1: {
+    scene: 'Ada 6, 10, lalu 14 pot pada tiga baris pertama. Pertambahannya selalu sama.',
+    number: ['guess', 'Berapa dugaanmu untuk baris kelima?', 22],
+    explanation: ['reason', 'Apa yang membuatmu menduga begitu?'],
+    hint: 'Cari tambahan pot dari baris pertama ke kedua. Dari baris ketiga, masih ada dua langkah.'
+  },
+  a2: {
+    scene: 'Pita yang tersisa setiap hari: 35, 30, lalu 25.',
+    number: ['down1', 'Berapa pita yang berkurang setiap hari?', 5],
+    explanation: ['relation', 'Bandingkan 35 ke 30 dan 30 ke 25. Apa yang sama?'],
+    hint: 'Hitung selisih pada masing-masing pasangan, lalu ceritakan hasilnya.'
+  },
+  a3: {
+    scene: 'Kembali ke taman. Baris pertama berisi 6 pot, lalu 10 dan 14 pot.',
+    number: ['row6', 'Berapa pot pada baris keenam?', 26],
+    explanation: ['rule', 'Apa aturanmu? Tunjukkan bagaimana aturan itu cocok pada baris yang ada.'],
+    hint: 'Periksa dua perpindahan awal. Gunakan perubahan yang sama sampai baris keenam.'
+  },
+  a4: {
+    scene: 'Si KOMA menyiapkan pot untuk baris kelima. Tiga baris awal berisi 6, 10, dan 14 pot.',
+    number: ['row5', 'Jadi, berapa pot yang perlu disiapkan?', 22],
+    explanation: ['conclusion', 'Ceritakan langkahmu sampai ke baris kelima.'],
+    hint: 'Kamu bisa mulai dengan: Saya mulai dari …, lalu …, jadi ….'
+  }
+};
+
+export function compactCorrect(stage, data) {
+  const [field, , expected] = compactTasks[stage].number;
+  return Number(data[field]) === expected;
+}
