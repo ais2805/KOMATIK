@@ -12,7 +12,7 @@ test('student login renders the attendance control and fixed identity fields',()
   assert.match(html,/<span>IV-A-<\/span>/);
   const input=name=>html.match(new RegExp('<input[^>]*name="'+name+'"[^>]*>'))?.[0]||'';
   assert.match(input('presensi'),/type="number" min="1" max="35" step="1" required/);
-  assert.match(input('kelas'),/value="IV-A"[^>]*readonly/);
+  assert.equal(input('kelas'),'');
   assert.match(input('nama'),/readonly/);
   assert.match(html,/id="student-name-status"/);
   assert.match(input('token'),/type="password"/);
@@ -25,7 +25,7 @@ test('teacher registration uses the same attendance format but accepts the stude
   const html=teacherHTML().match(/<form id="v5-create"[\s\S]*?<\/form>/)?.[0]||'';
   assert.match(html,/<span>IV-A-<\/span>/);
   assert.match(html,/<input name="presensi" type="number" min="1" max="35"/);
-  assert.match(html,/<input name="kelas"[^>]*value="IV-A"[^>]*readonly/);
+  assert.doesNotMatch(html,/name="kelas"/);
   const name=html.match(/<input name="nama"[^>]*>/)?.[0]||'';
   assert.match(name,/required/);
   assert.doesNotMatch(name,/readonly/);
