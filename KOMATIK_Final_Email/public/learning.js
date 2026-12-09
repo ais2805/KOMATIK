@@ -60,6 +60,13 @@ export function rememberHint(draft, record, stage, step, at = new Date().toISOSt
 
 // An activity already started retains the exact original questions. No stored
 // attempt or question ID is converted. The format is scoped to each activity.
+export const CLASS_FORMAT='kelas-2026-12';
+export const classPrompts={
+ a1:'Menurutmu, berapa pot di baris berikutnya? Apa yang membuatmu menduga begitu?',
+ a2:'Apa yang sama dari tambahan pot pada kedua pasangan baris?',
+ a3:'Aturan apa yang bisa Si KOMA pakai sampai baris keenam? Ceritakan bagaimana kamu tahu aturanmu cocok.',
+ a4:'Di baris ketiga ada 14 pot. Bagaimana caramu menghitung sampai baris kelima? Jadi, berapa pot yang dibutuhkan?'
+};
 export const COMPACT_FORMAT='ringkas-2026-12';
 export const LEGACY_FORMAT='v5-asli';
 export const compactFields=Object.freeze({
@@ -75,6 +82,7 @@ export function existingActivityFormat(state,stage){
 }
 export function existingQuizFormat(state){
   const q=state.quiz||{};
+  if(q.format===CLASS_FORMAT)return CLASS_FORMAT;
   if(q.format===COMPACT_FORMAT)return COMPACT_FORMAT;
   if(q.format===LEGACY_FORMAT||state.done?.includes('kuis')||Number(q.i)>0||
     typeof q.selected==='number'||q.reflection||Object.values(q.attempts||{}).some(a=>a?.length))return LEGACY_FORMAT;
