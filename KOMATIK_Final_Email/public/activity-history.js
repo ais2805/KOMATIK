@@ -1,3 +1,4 @@
+import {dualHistory} from './dual-activities.js';
 import {esc} from './core.js';
 import {stages} from './content.js';
 import {algorithmItems,classPrompts,CLASS_FORMAT,COMPACT_FORMAT} from './learning.js';
@@ -59,7 +60,7 @@ function answer(data, key) {
 function table(stage, attempts, labels) {
   if(attempts.some(a=>a?.data?.format===CLASS_FORMAT)){
     return attempts.map((a,i)=>!a?'':a.data.format===CLASS_FORMAT?
-      `<article class="review-item"><h4>${esc(labels[i])}</h4><p>${esc(classPrompts[stage])}</p><p>${esc(a.data.response)}</p></article>`:
+      `<article class="review-item"><h4>${esc(labels[i])}</h4>${a.data.patterns?dualHistory(a.data.patterns):`<p>${esc(classPrompts[stage])}</p><p>${esc(a.data.response)}</p>`}</article>`:
       table(stage,[a],[labels[i]])).join('');
   }
   return `<table class="mini-table response-table"><thead><tr><th scope="col">Pertanyaan</th>${labels.map(label=>`<th scope="col">${esc(label)}</th>`).join('')}</tr></thead><tbody>${(attempts[0]?.data?.format===COMPACT_FORMAT?compactLabels[stage]:fields[stage]).map(([key,label])=>`<tr><th scope="row">${esc(label)}</th>${attempts.map((attempt,i)=>`<td data-label="${esc(labels[i])}">${esc(attempt ? answer(attempt.data,key) : 'Belum ada perbaikan')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
@@ -69,7 +70,7 @@ export function activityHistoryHTML(records = {}) {
   const activities = Object.keys(fields).filter(stage=>records[stage]?.initial).map(stage=>{
     const r=records[stage], revisions=r.revisions || [], latest=revisions.at(-1), hints=r.hints || [];
     const title=stages.find(s=>s.id===stage);
-    return `<details class="activity-record"><summary><strong>${esc(title.label)} · ${esc(title.name)}</strong><span>${r.initial.data?.format===CLASS_FORMAT?'Satu tugas · ':r.initial.data?.format===COMPACT_FORMAT?'Format ringkas · ':'Format V5 awal · '}${revisions.length} perbaikan · ${hints.length} bantuan tercatat</span></summary>
+    return `<details class="activity-record"><summary><strong>${esc(title.label)} · ${esc(title.name)}</strong><span>${r.initial.data?.patterns?'Dua pola · ':r.initial.data?.format===CLASS_FORMAT?'Satu tugas · ':r.initial.data?.format===COMPACT_FORMAT?'Format ringkas · ':'Format V5 awal · '}${revisions.length} perbaikan · ${hints.length} bantuan tercatat</span></summary>
       <p class="micro">Jawaban awal: ${esc(stamp(r.initial.at))}${latest?` · Perbaikan terbaru: ${esc(stamp(latest.at))}`:''}</p>
       ${table(stage,[r.initial,latest],['Jawaban awal','Perbaikan terbaru'])}
       ${revisions.length>1?`<details class="revision-history"><summary>Lihat seluruh ${revisions.length} perbaikan</summary>${revisions.map((item,i)=>`<h4>Perbaikan ${i+1} · ${esc(stamp(item.at))}</h4>${table(stage,[item],[`Perbaikan ${i+1}`])}`).join('')}</details>`:''}

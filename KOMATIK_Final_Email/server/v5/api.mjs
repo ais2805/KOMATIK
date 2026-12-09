@@ -1,3 +1,4 @@
+import {missingDual} from '../../public/dual-activities.js';
 import {randomBytes,randomInt,createHash,createHmac,scryptSync,timingSafeEqual} from 'node:crypto';
 import {newState,normalize} from '../../public/core.js';
 import {quiz,classQuiz,compactQuiz,missions,evaluation} from '../../public/content.js';
@@ -31,7 +32,7 @@ function clean(d,old,profil,open){
   const before=old.records[stage],items=before?(r.revisions||[]).slice(before.revisions.length):[r.initial,...(r.revisions||[])];
   if(items.length>1)bad('Simpan setiap percobaan secara berurutan.');
   let rec=before?structuredClone(before):null;
-  for(const item of items){const v=item?.data,format=beforeFormat||incomingFormat||LEGACY_FORMAT;if(!v||(v.format!==CLASS_FORMAT&&(format===COMPACT_FORMAT)!==(v.format===COMPACT_FORMAT)))bad('Format jawaban tidak sesuai dengan aktivitas.');const required=v.format===CLASS_FORMAT?['response']:format===COMPACT_FORMAT?compactFields[stage]:fields[stage];if(!required.every(k=>filled(String(v[k]??''))))bad('Lengkapi jawaban aktivitas.');if(v.format!==CLASS_FORMAT&&format===LEGACY_FORMAT&&stage==='a4'&&(!Array.isArray(v.order)||new Set(v.order).size!==5||v.order.some(n=>!Number.isInteger(n)||n<0||n>4)||v.runIndex<5))bad('Jalankan kelima langkah.');const stamp={data:v,at:now(),correct:objective(stage,v)};if(!rec)rec={initial:stamp,revisions:[],hints:[]};else rec.revisions.push(stamp);}
+  for(const item of items){const v=item?.data,format=beforeFormat||incomingFormat||LEGACY_FORMAT;if(!v||(v.format!==CLASS_FORMAT&&(format===COMPACT_FORMAT)!==(v.format===COMPACT_FORMAT)))bad('Format jawaban tidak sesuai dengan aktivitas.');if(v.patterns){const issue=missingDual(stage,v.patterns);if(issue)bad(issue[1]);}const required=v.format===CLASS_FORMAT?['response']:format===COMPACT_FORMAT?compactFields[stage]:fields[stage];if(!required.every(k=>filled(String(v[k]??''))))bad('Lengkapi jawaban aktivitas.');if(v.format!==CLASS_FORMAT&&format===LEGACY_FORMAT&&stage==='a4'&&(!Array.isArray(v.order)||new Set(v.order).size!==5||v.order.some(n=>!Number.isInteger(n)||n<0||n>4)||v.runIndex<5))bad('Jalankan kelima langkah.');const stamp={data:v,at:now(),correct:objective(stage,v)};if(!rec)rec={initial:stamp,revisions:[],hints:[]};else rec.revisions.push(stamp);}
   if(rec){rec.hints=Array.isArray(r.hints)?r.hints.slice(0,100):[];out.records[stage]=rec;}
  }
  const beforeQuiz=existingQuizFormat(old),incomingQuiz=existingQuizFormat(d);
