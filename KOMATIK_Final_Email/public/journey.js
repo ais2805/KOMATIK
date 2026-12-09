@@ -31,13 +31,13 @@ export function scene(kind) {
 export function journalData(records) {
   const original=records.a1?.initial?.data||{};
   const latest=id=>records[id]?.revisions?.at(-1)?.data||records[id]?.initial?.data||{};
-  return {guess:original.guess, basis:original.reason, pattern:latest('a2').relation, rule:latest('a3').rule,
-    conclusion:latest('a4').conclusion,reflection:latest('a4').reflection};
+  return {guess:original.response??original.guess, basis:original.reason, pattern:latest('a2').response??latest('a2').relation, rule:latest('a3').response??latest('a3').rule,
+    conclusion:latest('a4').response??latest('a4').conclusion,reflection:latest('a4').reflection};
 }
 export function journalMarkup(records) {
   const j=journalData(records);
   const entry=(label,value)=>`<div class="journal-entry"><h3>${label}</h3><p>${esc(value||'Belum dicatat.')}</p></div>`;
-  return `<section class="journal card"><div class="eyebrow">BUKU PERJALANAN</div><h2>Catatan Penjelajahku</h2><div class="journal-spread">${entry('Dugaan awalku',j.guess!==undefined?`${j.guess} pot. ${j.basis||''}`:'')}${entry('Kesimpulanku setelah memeriksa',j.conclusion)}</div>${entry('Mengapa jawabanku berubah atau tetap?',j.reflection)}<details><summary>Lihat pola dan aturan yang kutemukan</summary>${entry('Hubungan antarpot',j.pattern)}${entry('Aturan dengan kata-kataku',j.rule)}</details></section>`;
+  return `<section class="journal card"><div class="eyebrow">BUKU PERJALANAN</div><h2>Catatan Penjelajahku</h2><div class="journal-spread">${entry('Dugaan awalku',j.guess!==undefined?`${j.guess} ${j.basis||''}`:'')}${entry('Kesimpulanku setelah memeriksa',j.conclusion)}</div>${entry('Mengapa jawabanku berubah atau tetap?',j.reflection)}<details><summary>Lihat pola dan aturan yang kutemukan</summary>${entry('Hubungan antarpot',j.pattern)}${entry('Aturan dengan kata-kataku',j.rule)}</details></section>`;
 }
 
 const pot = '<i class="plant" aria-hidden="true"></i>';

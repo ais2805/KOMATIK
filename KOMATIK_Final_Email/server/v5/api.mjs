@@ -1,7 +1,7 @@
 import {randomBytes,randomInt,createHash,createHmac,scryptSync,timingSafeEqual} from 'node:crypto';
 import {newState,normalize} from '../../public/core.js';
-import {quiz,compactQuiz,missions,evaluation} from '../../public/content.js';
-import {validActivityOrder,validQuizOrder,COMPACT_FORMAT,LEGACY_FORMAT,existingActivityFormat,existingQuizFormat,compactFields,compactObjective} from '../../public/learning.js';
+import {quiz,classQuiz,compactQuiz,missions,evaluation} from '../../public/content.js';
+import {validActivityOrder,validQuizOrder,CLASS_FORMAT,COMPACT_FORMAT,LEGACY_FORMAT,existingActivityFormat,existingQuizFormat,compactFields,compactObjective} from '../../public/learning.js';
 const hash=x=>createHash('sha256').update(String(x)).digest('hex');
 const eq=(a,b)=>{const x=Buffer.from(String(a)),y=Buffer.from(String(b));return x.length===y.length&&timingSafeEqual(x,y)};
 const norm=x=>String(x||'').trim().replace(/\s+/g,' ').toUpperCase();
@@ -13,7 +13,7 @@ const stages=['materi','a1','a2','a3','a4','kuis','game','evaluasi'];
 const fields={a1:['sort0','sort1','sort2','sort3','sort4','small','guess','reason'],a2:['diff1','diff2','relation','row4','row5','fix','down1','down2','down4','down5','downReason'],a3:['rule','proof','row6','transfer','compare'],a4:['debug','conclusion','reflection']};
 const filled=x=>typeof x==='string'&&x.trim().length>0&&x.length<=6000;
 export const points=a=>a?.[0]?.correct?10:a?.[1]?.correct?7:0;
-export function objective(stage,d){if(d.format===COMPACT_FORMAT)return compactObjective(stage,d);if(stage==='a1')return [0,1,2,3].every(i=>d['sort'+i]==='diketahui')&&d.sort4==='ditanyakan';if(stage==='a2')return ['diff1','diff2','row4','row5','down1','down2','down4','down5'].every((k,i)=>Number(d[k])===[4,4,18,22,5,5,20,15][i]);if(stage==='a3')return !d.info0&&!d.info1&&d.info2&&d.info3&&d.info4&&Number(d.row6)===26;if(stage==='a4')return validActivityOrder(d.order);return false;}
+export function objective(stage,d){if(d.format===CLASS_FORMAT)return null;if(d.format===COMPACT_FORMAT)return compactObjective(stage,d);if(stage==='a1')return [0,1,2,3].every(i=>d['sort'+i]==='diketahui')&&d.sort4==='ditanyakan';if(stage==='a2')return ['diff1','diff2','row4','row5','down1','down2','down4','down5'].every((k,i)=>Number(d[k])===[4,4,18,22,5,5,20,15][i]);if(stage==='a3')return !d.info0&&!d.info1&&d.info2&&d.info3&&d.info4&&Number(d.row6)===26;if(stage==='a4')return validActivityOrder(d.order);return false;}
 function clean(d,old,profil,open){
  if(!d||typeof d!=='object'||!d.drafts||!d.records||!d.quiz||!d.game||!d.evaluation||!Array.isArray(d.done))bad('Struktur progres tidak sesuai.');
  const out=structuredClone(old);out.student={code:profil.kode,name:profil.nama,className:profil.kelas};
@@ -25,29 +25,29 @@ function clean(d,old,profil,open){
  for(const stage of ['video','lab'])if(Array.isArray(d.records[stage]))out.records[stage]=d.records[stage].slice(-300);
  for(const stage of Object.keys(fields)){
   const beforeFormat=existingActivityFormat(old,stage),incomingFormat=existingActivityFormat(d,stage);
-  if(beforeFormat&&incomingFormat&&beforeFormat!==incomingFormat)bad('Format aktivitas yang sudah dimulai tidak boleh diubah.');
+  if(beforeFormat&&incomingFormat&&beforeFormat!==incomingFormat&&d.records[stage]?.initial?.data?.format!==CLASS_FORMAT)bad('Format aktivitas yang sudah dimulai tidak boleh diubah.');
   const r=d.records[stage];if(!r)continue;
   const prior=stages[stages.indexOf(stage)-1];if(!old.done.includes(prior)&&!d.done.includes(prior))bad('Selesaikan tahap sebelumnya.');
   const before=old.records[stage],items=before?(r.revisions||[]).slice(before.revisions.length):[r.initial,...(r.revisions||[])];
   if(items.length>1)bad('Simpan setiap percobaan secara berurutan.');
   let rec=before?structuredClone(before):null;
-  for(const item of items){const v=item?.data,format=beforeFormat||incomingFormat||LEGACY_FORMAT;if(!v||(format===COMPACT_FORMAT)!==(v.format===COMPACT_FORMAT))bad('Format jawaban tidak sesuai dengan aktivitas.');const required=format===COMPACT_FORMAT?compactFields[stage]:fields[stage];if(!required.every(k=>filled(String(v[k]??''))))bad('Lengkapi jawaban aktivitas.');if(format===LEGACY_FORMAT&&stage==='a4'&&(!Array.isArray(v.order)||new Set(v.order).size!==5||v.order.some(n=>!Number.isInteger(n)||n<0||n>4)||v.runIndex<5))bad('Jalankan kelima langkah.');const stamp={data:v,at:now(),correct:objective(stage,v)};if(!rec)rec={initial:stamp,revisions:[],hints:[]};else rec.revisions.push(stamp);}
+  for(const item of items){const v=item?.data,format=beforeFormat||incomingFormat||LEGACY_FORMAT;if(!v||(v.format!==CLASS_FORMAT&&(format===COMPACT_FORMAT)!==(v.format===COMPACT_FORMAT)))bad('Format jawaban tidak sesuai dengan aktivitas.');const required=v.format===CLASS_FORMAT?['response']:format===COMPACT_FORMAT?compactFields[stage]:fields[stage];if(!required.every(k=>filled(String(v[k]??''))))bad('Lengkapi jawaban aktivitas.');if(v.format!==CLASS_FORMAT&&format===LEGACY_FORMAT&&stage==='a4'&&(!Array.isArray(v.order)||new Set(v.order).size!==5||v.order.some(n=>!Number.isInteger(n)||n<0||n>4)||v.runIndex<5))bad('Jalankan kelima langkah.');const stamp={data:v,at:now(),correct:objective(stage,v)};if(!rec)rec={initial:stamp,revisions:[],hints:[]};else rec.revisions.push(stamp);}
   if(rec){rec.hints=Array.isArray(r.hints)?r.hints.slice(0,100):[];out.records[stage]=rec;}
  }
  const beforeQuiz=existingQuizFormat(old),incomingQuiz=existingQuizFormat(d);
  if(beforeQuiz&&incomingQuiz&&beforeQuiz!==incomingQuiz)bad('Format kuis yang sudah dimulai tidak boleh diubah.');
- const quizFormat=beforeQuiz||incomingQuiz||LEGACY_FORMAT,quizItems=quizFormat===COMPACT_FORMAT?compactQuiz:quiz;
+ const quizFormat=beforeQuiz||incomingQuiz||LEGACY_FORMAT,quizItems=quizFormat===CLASS_FORMAT?classQuiz:quizFormat===COMPACT_FORMAT?compactQuiz:quiz;
  const attempts={};for(let i=0;i<quizItems.length;i++){
   const prev=old.quiz.attempts[i]||[],next=d.quiz.attempts?.[i]||[];
-  if(!Array.isArray(next)||next.length>2||next.length<prev.length||next.length>prev.length+1)bad('Dua kesempatan per soal.');
+  if(!Array.isArray(next)||next.length>(quizFormat===CLASS_FORMAT?1:2)||next.length<prev.length||next.length>prev.length+1)bad('Dua kesempatan per soal.');
   if(next.length>prev.length&&prev.at(-1)?.correct)bad('Soal telah selesai.');
-  attempts[i]=structuredClone(prev);if(next.length>prev.length){if(!old.done.includes('a4'))bad('Selesaikan empat aktivitas dahulu.');if(i>0&&!(attempts[i-1]?.at(-1)?.correct||attempts[i-1]?.length===2))bad('Selesaikan soal sebelumnya.');const q=quizItems[i],response=next.at(-1).response;if(q.type!=='order'&&(!Number.isInteger(response)||response<0||response>=q.options.length))bad('Pilihan kuis tidak valid.');const correct=q.type==='order'?validQuizOrder(response):response===q.key;attempts[i].push({response,correct,at:now()});}
+  attempts[i]=structuredClone(prev);if(next.length>prev.length){if(!old.done.includes('a4'))bad('Selesaikan empat aktivitas dahulu.');if(i>0&&!(quizFormat===CLASS_FORMAT&&attempts[i-1]?.length===1||attempts[i-1]?.at(-1)?.correct||attempts[i-1]?.length===2))bad('Selesaikan soal sebelumnya.');const q=quizItems[i],response=next.at(-1).response;if(q.type!=='order'&&(!Number.isInteger(response)||response<0||response>=q.options.length))bad('Pilihan kuis tidak valid.');const correct=q.type==='order'?validQuizOrder(response):response===q.key;attempts[i].push({response,correct,at:now()});}
  }
  out.quiz={...d.quiz,attempts,i:Math.min(quizItems.length,Math.max(0,Number(d.quiz.i)||0))};if(beforeQuiz||incomingQuiz)out.quiz.format=quizFormat;
  const gr={};for(let i=0;i<missions.length;i++){const prev=old.game.records[i]||[],next=d.game.records?.[i]||[];if(!Array.isArray(next)||next.length>2||next.length<prev.length||next.length>prev.length+1)bad('Dua kesempatan per pos.');gr[i]=structuredClone(prev);if(next.length>prev.length){if(!old.done.includes('kuis'))bad('Selesaikan kuis dahulu.');if(prev.at(-1)?.correct)bad('Pos telah selesai.');if(i>0&&!(gr[i-1]?.at(-1)?.correct||gr[i-1]?.length===2))bad('Selesaikan pos sebelumnya.');const a=next.at(-1);if(!filled(a.answer)||!filled(a.reason))bad('Isi jawaban dan alasan.');gr[i].push({answer:a.answer,reason:a.reason,correct:missions[i].key===null?null:normalize(a.answer)===normalize(missions[i].key),at:now()});}}
  out.game={...d.game,records:gr,done:Object.keys(gr).filter(i=>gr[i].at(-1)?.correct||gr[i].length===2||Number(i)===4&&gr[i].length>0).map(Number)};
  if(!old.evaluation.submission){if(!Array.isArray(d.evaluation.answers)||d.evaluation.answers.length!==10||d.evaluation.answers.some(a=>typeof a.answer!=='string'||typeof a.reason!=='string'||a.answer.length>500||a.reason.length>6000))bad('Isian evaluasi tidak sesuai.');if(!open.evaluation&&JSON.stringify(d.evaluation.answers)!==JSON.stringify(old.evaluation.answers))bad('Evaluasi sedang ditutup guru.',423);out.evaluation={answers:d.evaluation.answers,i:Math.min(9,Math.max(0,Number(d.evaluation.i)||0)),submission:null};}
- out.done=[...old.done];for(const stage of stages.slice(0,-1)){if(!d.done.includes(stage)||out.done.includes(stage))continue;const i=stages.indexOf(stage);if(i&&!out.done.includes(stages[i-1]))bad('Tahap belum tersedia.');if(stage.startsWith('a')&&!out.records[stage])bad('Jawaban aktivitas belum lengkap.');if(stage==='kuis'&&!quizItems.every((_,i)=>attempts[i]?.at(-1)?.correct||attempts[i]?.length===2))bad('Selesaikan semua soal kuis.');if(stage==='game'&&out.game.done.length!==5)bad('Selesaikan seluruh pos.');out.done.push(stage);}
+ out.done=[...old.done];for(const stage of stages.slice(0,-1)){if(!d.done.includes(stage)||out.done.includes(stage))continue;const i=stages.indexOf(stage);if(i&&!out.done.includes(stages[i-1]))bad('Tahap belum tersedia.');if(stage.startsWith('a')&&!out.records[stage])bad('Jawaban aktivitas belum lengkap.');if(stage==='kuis'&&!quizItems.every((_,i)=>quizFormat===CLASS_FORMAT&&attempts[i]?.length===1||attempts[i]?.at(-1)?.correct||attempts[i]?.length===2))bad('Selesaikan semua soal kuis.');if(stage==='game'&&out.game.done.length!==5)bad('Selesaikan seluruh pos.');out.done.push(stage);}
  out.awards=out.done.filter(k=>/^a[1-4]$/.test(k)).map(k=>({stage:k,title:'Penjelajah tekun: '+k}));
  out.points={activity:Object.keys(fields).reduce((n,k)=>{const r=out.records[k];return n+(r?points([r.initial,...r.revisions].slice(0,2)):0)},0),quiz:Object.values(attempts).reduce((n,a)=>n+points(a),0),game:Object.entries(gr).reduce((n,[i,a])=>n+(Number(i)<4?points(a):0),0)};out.updatedAt=now();return out;
 }

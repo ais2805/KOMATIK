@@ -20,6 +20,7 @@ export const quiz = [
 ];
 // The first three questions retain their original IDs, wording and options.
 export const compactQuiz = quiz.slice(0,3);
+export const classQuiz = [quiz[0],quiz[1],quiz[2],quiz[4],quiz[5]];
 export const evaluation = [
  ['Mengajukan dugaan','Perhatikan 5, 9, 13. Perkirakan bilangan selanjutnya dan tuliskan informasi yang mendasari dugaanmu.'],
  ['Mengajukan dugaan','Pada hari pertama tersedia 42 stiker, hari kedua 36, dan hari ketiga 30. Banyak stiker berkurang tetap. Perkirakan banyak stiker hari kelima dan jelaskan dasar perkiraanmu.'],
