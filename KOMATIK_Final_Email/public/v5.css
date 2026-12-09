@@ -95,3 +95,28 @@ body > div[data-netlify-deploy-id][data-netlify-site-id]{display:none!important}
   .art-ready :is(.nav-link .nav-icon,.stage-card .tile-icon) > svg { display:block; }
   .art-ready :is(.nav-link .nav-icon,.stage-card .tile-icon)::before { display:none; }
 }
+
+.dual-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.dual-panel{background:white;border:1px solid #cbded8;border-top:5px solid #15796c;border-radius:16px;padding:clamp(12px,2vw,24px);min-width:0}
+.dual-panel + .dual-panel{border-top-color:#805080}
+.dual-panel h2,.dual-panel p{margin:0 0 .6rem}
+.dual-panel fieldset{min-width:0;margin:1rem 0;border:0;padding:0}
+.dual-panel legend{font-weight:700;margin-bottom:.4rem}
+.dual-options{display:flex;flex-wrap:wrap;gap:.4rem}
+.dual-panel .dual-choice{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin:0;border:1px solid #98b4ac;border-radius:8px;padding:.5rem;cursor:pointer;font-weight:500}
+.dual-panel .dual-choice:has(:checked){background:#dbf4e9;outline:2px solid #197061}
+.dual-choice input{width:1rem;height:1rem;margin:0;accent-color:#197061}
+.dual-panel .objects,.dual-panel .mini-objects{display:grid;grid-template-columns:repeat(10,12px);gap:3px;margin:.35rem 0}
+.dual-panel .mini-objects{grid-template-columns:repeat(5,9px);gap:2px}
+.obj{display:inline-block;width:12px;height:14px;background:#ae5932;clip-path:polygon(0 38%,67% 38%,70% 16%,100% 0,94% 30%,77% 40%,92% 40%,81% 100%,12% 100%);background:linear-gradient(#37774d 38%,#ae5932 38%)}
+.obj.pita{background:#8b4f8a;clip-path:polygon(14% 0,86% 0,86% 100%,50% 75%,14% 100%)}
+.mini-objects .obj{width:9px;height:10px}
+.dual-pair{background:#f6f6f1;padding:.5rem;margin-bottom:.45rem;border-radius:8px}
+.dual-pair strong,.dual-panel legend::first-letter{text-transform:capitalize}
+.obj-row{display:flex;align-items:center;gap:.65rem}
+.obj-row b{min-width:2ch}
+.dual-demo.active .different.pot{background:#b64c08;outline:1px solid currentColor;transform:translateY(-2px)}
+.dual-demo.active .different.pita{background:repeating-linear-gradient(45deg,#864782 0 3px,#fff 3px 5px)}
+.demo-hint{display:block;margin:.3rem 0}
+.dual-error{color:#912a24}
+@media(max-width:800px){.dual-grid{grid-template-columns:minmax(0,1fr)}}

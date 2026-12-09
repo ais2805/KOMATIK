@@ -1,8 +1,10 @@
+import {activityHistoryHTML} from './activity-history.js';
+import {dualBody,readDual,missingDual} from './dual-activities.js';
 import {C,api,boot,changed,flush,loginHTML,modeHTML,syncHTML,teacherHTML} from './v5-client.js';
 import {musicToggle,musicVolume,musicControls,icon} from './v5-media.js';
 import {stops, chartedMap, scene, journalData, journalMarkup, bridgeMarkup} from './journey.js';
 import {CONFIG} from './config.js';
-import {validQuizOrder,CLASS_FORMAT,classPrompts,COMPACT_FORMAT,LEGACY_FORMAT,existingQuizFormat} from './learning.js';
+import {validQuizOrder,CLASS_FORMAT,COMPACT_FORMAT,LEGACY_FORMAT,existingQuizFormat} from './learning.js';
 import {stages,quiz,classQuiz,compactQuiz,evaluation,activityMeta,missions} from './content.js';
 import {uuid,esc,sequence,normalize,unlocked,newState,evaluationCSV,csvCell,coreComplete} from './core.js';
 let S=newState();
@@ -92,21 +94,14 @@ function activities(){return `${head('Empat misi berpikir','Satu masalah, empat 
 const story='Si KOMA menata pot di taman. Baris pertama berisi 6 pot, baris kedua 10 pot, dan baris ketiga 14 pot. Setiap baris baru berisi lebih banyak pot daripada baris sebelumnya. Banyak pot tambahannya selalu sama. Berapa pot yang perlu ia siapkan untuk baris kelima?';
 function pots(extra=false,color=false){return [6,10,14].map((n,i)=>`<div class="pot-row"><span class="pot-label">Baris ${i+1}<br><strong>${n} pot</strong></span><div class="objects" style="max-width:none;gap:8px">${Array.from({length:n},(_,j)=>`<i class="plant ${extra&&i&&j>=[6,10][i-1]?'extra':''}" ${color?`style="filter:hue-rotate(${j%3*65}deg)"`:''}></i>`).join('')}</div></div>`).join('');}
 function orderMarkup(items,order,namespace){return `<ol class="order-list">${order.map((idx,pos)=>`<li><span class="step-num">${pos+1}</span><span>${esc(items[idx])}</span><button type="button" data-action="move" data-ns="${namespace}" data-pos="${pos}" data-dir="-1" ${pos===0?'disabled':''} aria-label="Naikkan langkah ${pos+1}">↑</button><button type="button" data-action="move" data-ns="${namespace}" data-pos="${pos}" data-dir="1" ${pos===order.length-1?'disabled':''} aria-label="Turunkan langkah ${pos+1}">↓</button></li>`).join('')}</ol>`;}
-function classPairs(paired){
- const pairs=[6,10].map((base,i)=>{
-   const top=base+4;
-   const row=n=>`<div class="pair-row ${paired?'aligned':''}" style="--pot-count:${top}">${Array.from({length:top},(_,k)=>`<span class="pot-cell ${paired&&n===top&&k>=base?'leftover':''}">${k<n?'<i class="plant"></i>':''}</span>`).join('')}</div>`;
-   return `<section class="pot-pairs ${paired?'paired':''}"><small>Baris ${i+1} · ${base} pot</small>${row(base)}<small>Baris ${i+2} · ${top} pot</small>${row(top)}</section>`;
- });
- return `<div class="pair-panel">${pairs.join('')}${button(paired?'Lepaskan pasangan':'Pasangkan pot','class-pair','soft','type="button"')}<p aria-live="polite">${paired?'Ada empat pot tanpa pasangan pada tiap perbandingan.':''}</p></div>`;
-}
 function activity(i){
- const stage=stages[i+1].id, d=S.drafts['kelas-'+stage]||{};
- const tips=['Bandingkan baris pertama dan kedua, lalu lihat baris ketiga.','Perhatikan pot yang tidak mendapat pasangan.','Coba aturanmu pada 6 ke 10 dan 10 ke 14.','Hitung satu baris setiap kali sampai baris kelima.'];
- const previous=S.records[stage]?.revisions?.at(-1)||S.records[stage]?.initial;
- return `${head(activityMeta[i].title,'Si KOMA menata pot di taman.', 'Aktivitas '+(i+1)+' dari 4')}<form id="class-activity" class="card">${i===1?classPairs(d.paired):i===0?pots():nums([6,10,14])}
- <label for="response">${classPrompts[stage]}</label><textarea id="response" name="response" required maxlength="2000">${esc(d.response??previous?.data?.response??'')}</textarea>
- <details><summary>Bantuan Si KOMA</summary><p>${tips[i]}</p></details><button class="btn" type="submit">Simpan dan lanjutkan</button></form>`;
+ const stage=stages[i+1].id;
+ const rec=S.records[stage],last=rec?.revisions?.at(-1)||rec?.initial;
+ const draft=S.drafts['dua-'+stage]||last?.data.patterns||{};
+ const oldDraft=S.drafts['kelas-'+stage]?.response;
+ const previous=last&&!last.data.patterns ? activityHistoryHTML({[stage]:rec}) : '';
+ const oldNote=oldDraft&&!last?'<details><summary>Draf tugas sebelumnya</summary><p>'+esc(oldDraft)+'</p></details>':'';
+ return head(activityMeta[i].title,'Amati taman dan persediaan pita Si KOMA.','Aktivitas '+(i+1)+' dari 4')+previous+oldNote+dualBody(stage,draft);
 }
 function quizItems(){const format=existingQuizFormat(S);return format===COMPACT_FORMAT?compactQuiz:format===LEGACY_FORMAT?quiz:classQuiz;}
 let quizBusy=false;
@@ -133,16 +128,24 @@ function snapshotActivity(data){const id=route;const item={at:new Date().toISOSt
 async function sendEvaluation(){if(C.role!=='student')return;try{const r=await api('email');S.evaluation.submission.emailMessage=r.sent?'Layanan email menerima laporan untuk dikirim ke guru.':r.message;toast(S.evaluation.submission.emailMessage);}catch(e){toast(e.message)}if(route==='evaluasi')render();}
 function speak(){if(!S.settings.sound){toast('Aktifkan suara di Pengaturan terlebih dahulu.');return;}if(!('speechSynthesis' in window)){toast('Browser ini tidak menyediakan pembaca suara.');return;}speechSynthesis.cancel();const text=route==='evaluasi'?'Tuliskan jawaban dan alasanmu sendiri, lalu tinjau sebelum mengumpulkan.':document.querySelector('.side-help p,.guide p,.page-head p')?.textContent||'Ayo amati pola dan jelaskan alasanmu.';const utterance=new SpeechSynthesisUtterance(text);utterance.lang='id-ID';utterance.rate=.88;speechSynthesis.speak(utterance);}
 window.addEventListener('hashchange',()=>{clearInterval(labTimer);labTimer=null;render();window.scrollTo(0,0);document.querySelector('#main')?.focus({preventScroll:true});});
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='music-volume')musicVolume(Number(t.value));if(t.closest('#class-activity')){const d=S.drafts['kelas-'+route]??={};d.response=t.value;save();}if(t.closest('#eval-form')){S.evaluation.answers[S.evaluation.i]=captureForm(t.closest('form'));save();}if(t.id==='quiz-reflection'){S.quiz.reflection=t.value;save();}if(t.hasAttribute('data-note')&&teacherData){teacherData.notes??=[];teacherData.notes[Number(t.dataset.note)]=t.value;}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='music-volume')musicVolume(Number(t.value));const form=t.closest('#dual-activity');if(form){S.drafts['dua-'+route]=readDual(form);if(/-slot[01]$/.test(t.name)){const legend=t.closest('fieldset').querySelector('legend');legend.textContent=legend.textContent.split(' · ')[0]+' · '+t.value;}save();}if(t.closest('#eval-form')){S.evaluation.answers[S.evaluation.i]=captureForm(t.closest('form'));save();}if(t.id==='quiz-reflection'){S.quiz.reflection=t.value;save();}if(t.hasAttribute('data-note')&&teacherData){teacherData.notes??=[];teacherData.notes[Number(t.dataset.note)]=t.value;}});
 document.addEventListener('submit',async e=>{const f=e.target;if(f.id.startsWith('v5-'))return;e.preventDefault();
-if(f.id==='class-activity'){
- const response=f.elements.response.value.trim(), stage=route;
- if(!response||!canPractice()||!stageOpen(stage))return;
+if(f.id==='dual-activity'){
+ const stage=route,patterns=readDual(f);
+ if(!canPractice()||!stageOpen(stage))return;
+ const issue=missingDual(stage,patterns);
+ if(issue){f.querySelector('.dual-error').textContent=issue[1];f.querySelector('[name="'+issue[0]+'"]').focus();return;}
  const submit=f.querySelector('[type=submit]');if(submit.disabled)return;submit.disabled=true;
  const rec=S.records[stage],last=rec?.revisions.at(-1)||rec?.initial;
- if(last?.data.format!==CLASS_FORMAT||last.data.response!==response)snapshotActivity({format:CLASS_FORMAT,response});
+ if(JSON.stringify(last?.data.patterns)!==JSON.stringify(patterns))snapshotActivity({format:CLASS_FORMAT,patterns,response:'Dua pola'});
  mark(stage);
- try{await flush();if(route===stage)go(next(stage));}catch{toast(C.msg);submit.disabled=false;}
+ try{
+   await flush();
+   if(route===stage){
+     const recap={a1:'Dugaan tersimpan. Sekarang periksa kedua pola.',a2:'Pada kedua pasangan, pot bertambah 4 dan pita berkurang 5.',a3:'Pada posisi keenam ada 26 pot dan tersisa 10 pita.',a4:'Urutan pot 14 → 18 → 22. Urutan sisa pita 25 → 20 → 15.'};
+     toast(recap[stage]);go(next(stage));
+   }
+ }catch{toast(C.msg);submit.disabled=false;}
 }
 if(f.id==='mission-form'){if(!canPractice())return;const i=activeMission,m=missions[i],d=captureForm(f);if(S.game.done.includes(i))return;if(!d.answer.trim()||!d.reason.trim()){toast('Tuliskan jawaban dan alasanmu.');return;}const correct=m.key===null||normalize(d.answer)===normalize(m.key);S.game.records[i]??=[];S.game.records[i].push({...d,correct,at:new Date().toISOString()});const attempts=S.game.records[i].length;const canFinish=correct||attempts>=2;if(canFinish&&!S.game.done.includes(i))S.game.done.push(i);if(S.game.done.length===5)mark('game');save();try{await flush();}catch{toast(C.msg);return;}const feedback=`<div class="feedback ${correct?'':'warn'}"><strong>${correct?(m.key?'Hasil angka sesuai!':'Kesimpulan tersimpan.'):'Ayo periksa sekali lagi.'}</strong><br>${correct||attempts>=2?m.guide:m.hint}<br>Penjelasanmu tersimpan untuk ditinjau guru.${canFinish?'<p>Pos ini selesai. Kamu boleh melanjutkan.</p>':''}</div>`;document.querySelector('#mission-feedback').innerHTML=feedback;if(canFinish){const slot=document.querySelector('#mission-feedback');slot.innerHTML+=button(i===4?'Selesaikan petualangan →':'Kembali ke peta →',i===4?'finish-game':'map-return','soft','type="button"');}}
 });
@@ -187,7 +190,7 @@ if(a==='lab-apply'){try{const start=Number(document.querySelector('#lab-start').
 if(a==='lab-step'){lab.shown=Math.min(lab.count,lab.shown+1);renderLab();}
 if(a==='lab-play'){if(labTimer){clearInterval(labTimer);labTimer=null;el.textContent='Putar pelan';}else{el.textContent='Jeda';labTimer=setInterval(()=>{lab.shown=Math.min(lab.count,lab.shown+1);renderLab();if(lab.shown>=lab.count){clearInterval(labTimer);labTimer=null;el.textContent='Putar pelan';}},1200);}}
 if(a==='lab-reset'){clearInterval(labTimer);labTimer=null;lab.shown=3;render();}
-if(a==='class-pair'){const d=S.drafts['kelas-'+route]??={};d.paired=!d.paired;el.closest('.pair-panel').outerHTML=classPairs(d.paired);document.querySelector('[data-action="class-pair"]').focus({preventScroll:true});}
+
 if(a==='move'&&el.dataset.ns==='quiz'){
  const q=S.quiz;if(q.attempts[q.i]?.at(-1)?.correct||q.attempts[q.i]?.length>=2)return;
  const from=Number(el.dataset.pos),to=from+Number(el.dataset.dir);
@@ -228,3 +231,10 @@ document.addEventListener('keydown',e=>{if(route!=='game'||!e.target.closest('.i
 C.setState=data=>{S=data;};C.draw=render;C.notify=message=>{for(const el of document.querySelectorAll('.sync-strip'))el.outerHTML=syncHTML();if(message)toast(message);};
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();document.querySelector('#main')?.focus();});
 await boot();
+
+document.addEventListener('click',e=>{
+ const btn=e.target.closest('[data-dual-demo]');if(!btn)return;
+ const box=btn.closest('.dual-demo'),active=box.classList.toggle('active');
+ btn.setAttribute('aria-pressed',String(active));
+ box.querySelector('.demo-hint').textContent=active?(btn.textContent==='Pasangkan pot'?'Hitung pot tambahan berwarna jingga tua pada setiap pasangan.':'Hitung pita bergaris yang diambil. Pita ungu polos masih tersisa.'):'';
+});
