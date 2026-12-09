@@ -18,6 +18,8 @@ export const quiz = [
  {q:'Perbaiki satu bilangan agar selalu bertambah 5.',pattern:'5, 10, 16, 20',options:['Ganti 5 menjadi 6','Ganti 20 menjadi 21','Ganti 16 menjadi 15','Ganti 10 menjadi 11'],key:2,why:'Pola yang sesuai ialah 5, 10, 15, 20.'},
  {q:'Susun langkah mencari posisi keempat dari 8, 11, 14.',type:'order',items:['Simpulkan: posisi keempat adalah 17.','Periksa bahwa setiap perpindahan bertambah 3.','Mulai dari 8 pada posisi pertama.','Tambahkan 3 sampai posisi keempat.'],answer:[2,3,1,0],why:'Mulai dari 8, lalu tambahkan 3 hingga posisi keempat. Perubahan +3 boleh diperiksa sebelum atau sesudah melanjutkan pola. Kesimpulannya: posisi keempat adalah 17.'}
 ];
+// The first three questions retain their original IDs, wording and options.
+export const compactQuiz = quiz.slice(0,3);
 export const evaluation = [
  ['Mengajukan dugaan','Perhatikan 5, 9, 13. Perkirakan bilangan selanjutnya dan tuliskan informasi yang mendasari dugaanmu.'],
  ['Mengajukan dugaan','Pada hari pertama tersedia 42 stiker, hari kedua 36, dan hari ketiga 30. Banyak stiker berkurang tetap. Perkirakan banyak stiker hari kelima dan jelaskan dasar perkiraanmu.'],

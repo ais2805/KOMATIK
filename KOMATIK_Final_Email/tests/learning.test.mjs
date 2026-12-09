@@ -31,3 +31,17 @@ test('teacher history presents originals, every revision and contextual help wit
   assert.doesNotMatch(html,/<script>|<pre|"initial":/);
   assert.match(activityHistoryHTML({}),/Belum ada jawaban aktivitas/);
 });
+
+
+test('format ringkas memakai label baru tanpa menafsirkan jawaban asli sebagai tugas lain',async()=>{
+ const {COMPACT_FORMAT,LEGACY_FORMAT,existingActivityFormat,existingQuizFormat,compactFields}=await import('../public/learning.js');
+ const s={done:[],records:{},drafts:{},quiz:{i:0,attempts:{},order:[0,1,2,3]}};
+ assert.equal(existingActivityFormat(s,'a1'),null);
+ s.drafts.a1={small:'Draf lama'};assert.equal(existingActivityFormat(s,'a1'),LEGACY_FORMAT);
+ s.drafts.a2={format:COMPACT_FORMAT,relation:'Tambah 4'};assert.equal(existingActivityFormat(s,'a2'),COMPACT_FORMAT);
+ assert.deepEqual(compactFields.a4,['conclusion']);
+ assert.equal(existingQuizFormat(s),null);
+ s.quiz.attempts[0]=[{response:1,correct:true}];assert.equal(existingQuizFormat(s),LEGACY_FORMAT);
+ const h=activityHistoryHTML({a2:{initial:{data:{format:COMPACT_FORMAT,relation:'Tambah 4',downReason:'Kurang 5'}},revisions:[],hints:[]}});
+ assert.match(h,/Format ringkas/);assert.match(h,/Tambah 4/);assert.match(h,/Kurang 5/);assert.doesNotMatch(h,/Detektif|Perbaiki 6, 10, 15/);
+});

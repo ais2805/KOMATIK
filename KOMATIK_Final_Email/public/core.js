@@ -2,7 +2,9 @@ export function uuid(){if(globalThis.crypto?.randomUUID)return crypto.randomUUID
 export const esc = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function sequence(start,step,count){if(!Number.isInteger(start)||!Number.isInteger(step)||!Number.isInteger(count)||count<3||count>8||Math.abs(step)<1||Math.abs(step)>10)throw Error('Gunakan bilangan bulat, perubahan 1–10, dan 3–8 posisi.');const a=Array.from({length:count},(_,i)=>start+step*i);if(a.some(v=>v<0||v>100))throw Error('Atur agar semua bilangan berada antara 0 dan 100.');return a;}
 export function normalize(v){return String(v).toLowerCase().replace(/\s/g,'').replace(/;/g,',');}
-export function unlocked(id,state,stages,sequential=true){if(/^a[1-4]$/.test(id)){
+export const coreComplete = state => ['materi','a1','a2','a3','a4','kuis'].every(id=>state.done.includes(id));
+export function unlocked(id,state,stages,sequential=true){
+ if(id==='evaluasi')return coreComplete(state)||Boolean(state.evaluation?.submission)||state.done.includes('evaluasi');if(/^a[1-4]$/.test(id)){
  const number=Number(id[1]);
  for(let previous=1;previous<number;previous++)if(!state.done.includes('a'+previous))return false;
  }

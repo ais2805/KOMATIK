@@ -51,8 +51,43 @@ export function rememberHint(draft, record, stage, step, at = new Date().toISOSt
   draft.hintByStep ??= {};
   const level = Math.min(2, (Number(draft.hintByStep[step]) || 0) + 1);
   draft.hintByStep[step] = level;
-  const entry = {at, type:'prompt', step:step + 1, level, text:activityHint(stage, step, level)};
+  const entry = {at, type:'prompt', step:step + 1, level, text:draft.format===COMPACT_FORMAT?(compactHints[stage]?.[level-1]||activityHint(stage,step,level)):activityHint(stage, step, level)};
   draft.helpLog = [...(draft.helpLog || []), entry].slice(-100);
   if (record) record.hints = [...(record.hints || []), entry].slice(-100);
   return entry;
 }
+
+
+// An activity already started retains the exact original questions. No stored
+// attempt or question ID is converted. The format is scoped to each activity.
+export const COMPACT_FORMAT='ringkas-2026-12';
+export const LEGACY_FORMAT='v5-asli';
+export const compactFields=Object.freeze({
+  a1:['guess','reason'],a2:['relation','downReason'],
+  a3:['rule','row6'],a4:['conclusion']
+});
+export function existingActivityFormat(state,stage){
+  const original=state.records?.[stage]?.initial?.data;
+  if(original)return original.format===COMPACT_FORMAT?COMPACT_FORMAT:LEGACY_FORMAT;
+  const d=state.drafts?.[stage];
+  if(d&&Object.keys(d).length)return d.format===COMPACT_FORMAT?COMPACT_FORMAT:LEGACY_FORMAT;
+  return state.done?.includes(stage)?LEGACY_FORMAT:null;
+}
+export function existingQuizFormat(state){
+  const q=state.quiz||{};
+  if(q.format===COMPACT_FORMAT)return COMPACT_FORMAT;
+  if(q.format===LEGACY_FORMAT||state.done?.includes('kuis')||Number(q.i)>0||
+    typeof q.selected==='number'||q.reflection||Object.values(q.attempts||{}).some(a=>a?.length))return LEGACY_FORMAT;
+  return null;
+}
+const compactHints={
+ a1:['Amati perubahan 6 ke 10 dan 10 ke 14.','Dari baris ketiga, ada dua perpindahan ke baris kelima.'],
+ a2:['Bandingkan 6 ke 10 dan 10 ke 14; lalu 35 ke 30 dan 30 ke 25.','Hitung selisih tiap pasangan. Tulis apakah bilangan bertambah atau berkurang.'],
+ a3:['Mulai dari 6. Gunakan perubahan yang sama setiap baris.','Buktikan dari dua pasangan awal, lalu teruskan sampai posisi keenam.'],
+ a4:['Mulai dari baris pertama dan lanjutkan hingga baris kelima.','Hitung perpindahan, periksa dengan aturan, lalu tulis hasil dalam satuan pot.']
+};
+export function compactObjective(stage,data){
+ // Text explanations and predictions are not automatically graded.
+ return stage==='a3'?Number(data.row6)===26:null;
+}
+
