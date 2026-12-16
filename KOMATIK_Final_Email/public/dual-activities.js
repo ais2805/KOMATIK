@@ -20,7 +20,7 @@ function pairs(p,d){
     return `<div class="dual-pair"><strong>${p.place} ${i+1} dan ${i+2}</strong>${[a,b].map(n=>`<div class="obj-row"><b>${n}</b><span class="objects">${icons(p,n,smaller)}</span></div>`).join('')}</div>`;
   }).join('');
   return `<div class="dual-demo">${comparisons}<button type="button" class="btn soft" data-dual-demo aria-pressed="false">${p.demo}</button><span class="demo-hint" role="status"></span></div>`+
-    question('Apa perubahan pada setiap '+p.place+'?',options(p,'choice',p.changes,d))+
+    question('Bagaimana banyak '+(p.id==='pot'?'pot':'pita yang tersisa')+' berubah?',options(p,'choice',p.changes,d))+
     question('Tandai dua pasangan yang menjadi buktimu.',`<div class="dual-options">${[[0,1],[0,2],[1,2]].map(([i,j])=>{
       const v=p.values[i]+' → '+p.values[j];
       return `<label class="dual-choice"><input type="checkbox" name="${p.id}-evidence" value="${v}" ${d.evidence?.includes(v)?'checked':''}>${v}</label>`;
@@ -31,14 +31,14 @@ function panel(stage,p,d){
   let body;
   if(stage==='a1')body=sequence+question('Pilih dugaanmu untuk '+p.place+' keempat.',options(p,'choice',p.guesses,d,true))+written(p,'Apa yang membuatmu memilih gambar itu?',d);
   if(stage==='a2')body=pairs(p,d);
-  if(stage==='a3')body=`<p>${p.values.join(' → ')} ${p.unit}</p>`+question('Aturan mana yang berlaku setiap '+p.place+'?',options(p,'choice',p.rules,d))+written(p,'Berapa '+p.unit+' pada '+p.place+' keenam? Ceritakan mengapa aturanmu cocok.',d);
+  if(stage==='a3')body=`<p>${p.values.join(' → ')} ${p.unit}</p>`+question('Aturan mana yang cocok untuk setiap '+p.place+' berikutnya?',options(p,'choice',p.rules,d))+written(p,(p.id==='pot'?'Berapa banyak pot di baris keenam?':'Berapa banyak pita yang tersisa pada hari keenam?')+' Gunakan aturanmu dan jelaskan mengapa aturan itu cocok.',d);
   if(stage==='a4')body=`<p>Pada ${p.place} ketiga ${p.id==='pot'?'ada':'tersisa'} <b>${p.values[2]} ${p.unit}</b>. Pilih satu kartu untuk setiap posisi. Ketuk kartu lain untuk mengganti pilihanmu.</p>`+
     ['keempat','kelima'].map((position,i)=>question(p.place+' '+position+' · '+(d['slot'+i]||'…'),options(p,'slot'+i,p.cards,d))).join('')+
     `<label>Jadi, ${p.id==='pot'?'baris kelima berisi':'pada hari kelima tersisa'} <input type="number" min="0" max="100" name="${p.id}-conclusion" value="${esc(d.conclusion||'')}" aria-label="Kesimpulan banyak ${p.unit}"> ${p.unit}.</label>`;
   return `<section class="dual-panel"><h2>${p.title}</h2><p>${p.id==='pot'?'Taman pot':'Persediaan pita'} Si KOMA</p>${body}</section>`;
 }
 export function dualBody(stage,data={}){
-  return `<form id="dual-activity" novalidate><div class="dual-grid">${patterns.map(p=>panel(stage,p,data[p.id]||{})).join('')}</div><details><summary>Bantuan Si KOMA</summary><p>${stage==='a4'?'Mulailah dari posisi ketiga. Hitung satu perubahan untuk setiap posisi berikutnya.':'Bandingkan dua jumlah yang berurutan. Periksa apakah perubahan yang sama terlihat pada pasangan berikutnya.'}</p></details><p role="alert" class="dual-error"></p><button class="btn" type="submit">Simpan dan lanjutkan</button></form>`;
+  return `<form id="dual-activity" novalidate><div class="dual-grid">${patterns.map(p=>panel(stage,p,data[p.id]||{})).join('')}</div><details><summary>Bantuan Si KOMA</summary><p>${stage==='a4'?'Mulailah dari posisi ketiga. Hitung satu perubahan untuk setiap posisi berikutnya.':'Bandingkan dua bilangan yang berurutan. Periksa apakah perubahan yang sama terlihat pada pasangan berikutnya.'}</p></details><p role="alert" class="dual-error"></p><button class="btn" type="submit">Simpan dan lanjutkan</button></form>`;
 }
 export function readDual(form){
   const fd=new FormData(form);
@@ -58,7 +58,7 @@ export function missingDual(stage,data){
     if(stage==='a2'&&(!Array.isArray(d.evidence)||new Set(d.evidence).size!==2||d.evidence.length!==2||!d.evidence.every(v=>[[0,1],[0,2],[1,2]].some(([i,j])=>v===p.values[i]+' → '+p.values[j]))))return [p.id+'-evidence','Tandai tepat dua pasangan sebagai bukti untuk pola '+p.unit+'.'];
     if(stage==='a4'){
       for(const [i,pos] of ['keempat','kelima'].entries())if(!p.cards.map(String).includes(d['slot'+i]))return [p.id+'-slot'+i,'Pilih kartu untuk '+p.place+' '+pos+'.'];
-      if(!/^\d{1,3}$/.test(d.conclusion||'')||Number(d.conclusion)>100)return [p.id+'-conclusion','Lengkapi kesimpulan jumlah '+p.unit+' dengan bilangan cacah sampai 100.'];
+      if(!/^\d{1,3}$/.test(d.conclusion||'')||Number(d.conclusion)>100)return [p.id+'-conclusion','Lengkapi kesimpulan banyak '+p.unit+' dengan bilangan cacah sampai 100.'];
     }
   }
   return null;
