@@ -41,15 +41,21 @@ if(process.env.CONTEXT==='deploy-preview' && process.env.REVIEW_ID==='12'){
  const click=s=>p.locator(s).first().click();
  const shot=async(k,s)=>{await wait(250);images[tag+k]=(await p.locator(s).first().screenshot({animations:'disabled'})).toString('base64')};
  p.on('pageerror',e=>log.push(String(e).slice(0,120)));
+ let localCookie;
+ await p.route(base+'.netlify/functions/api',async route=>{
+   const rr=await fetch(base+'.netlify/functions/api',{method:'POST',headers:{cookie:localCookie,origin:base.slice(0,-1),'Content-Type':'application/json'},body:route.request().postData()});
+   if(!rr.ok)log.push(['local request',rr.status]);
+   await route.fulfill({status:rr.status,contentType:'application/json',body:await rr.text()});
+ });
  const login=async role=>{
    const rr=await fetch(base+'__preview/'+role,{redirect:'manual'});
    const [name,value]=rr.headers.get('set-cookie').split(';')[0].split('=');
-   await p.context().addCookies([{url:base,name,value,httpOnly:true,sameSite:'Strict'}]);
+   localCookie=name+'='+value;
    await p.goto(base+'#'+(role==='teacher'?'guru':'beranda'));await p.reload();await wait(650);
    log.push([tag,role,await p.locator('h1').first().innerText()]);
  };
  await login('student');
- if(tag==='17')await shot('login','body');
+ if(tag==='17')await shot('mode','body');
  if(await p.locator('[data-mode=serius]').count())await click('[data-mode=serius]');await wait(600);
  if(await p.locator('.grid.four').count())await shot('nav','.grid.four');
  if(await p.locator('.workspace').count())await shot('home','.workspace');
