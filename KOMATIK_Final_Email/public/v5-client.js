@@ -29,6 +29,19 @@ function demoHTML(){
  const rows=Array.from({length:28},(_,i)=>`<tr><td>Siswa Simulasi ${String(i+1).padStart(2,'0')}</td><td>Simulasi</td><td>8/8 tahap selesai</td></tr>`).join('');
  return `<main id="main" class="teacher-screen"><h1>Ruang Guru</h1>${teacherViews()}<section class="card"><h2>DATA SIMULASI</h2><table class="mini-table"><thead><tr><th>Nama</th><th>Status</th><th>Progres</th></tr></thead><tbody>${rows}</tbody></table></section></main>`;
 }
+// Konteks untuk membaca pedoman asli tanpa mengubah skala atau kunci PDF.
+const evidenceFocus=[
+ 'Periksa apakah siswa menghubungkan 17 dengan perubahan dari 5 ke 9 dan dari 9 ke 13.',
+ 'Periksa cara siswa melanjutkan dari 30 stiker ke hari keempat dan kelima.',
+ 'Cari dua pasangan berurutan yang menunjukkan penambahan 5.',
+ 'Periksa apakah 34 cocok dengan bilangan di kiri dan kanannya.',
+ 'Cari perbandingan antara kenaikan dari 15 ke 20 dan kenaikan pada dua pasangan awal.',
+ 'Periksa bukti pengurangan tetap pada dua pasangan sebelum siswa menyetujui 15.',
+ 'Periksa apakah aturan tambah 4 dapat dipakai berulang sampai posisi ketujuh.',
+ 'Periksa penggunaan aturan kurang 6 selama tujuh perpindahan dari posisi pertama.',
+ 'Periksa lima perpindahan dari baris pertama serta kesimpulan tentang banyak kursi.',
+ 'Periksa enam perpindahan dari kotak pertama serta kesimpulan tentang sisa manik.'
+];
 const rubricButton='<button type="button" aria-expanded="false" class="btn soft" data-v5="read-rubric">Lihat Rubrik Penilaian</button><section hidden class="rubric-pane" aria-label="Rubrik Evaluasi"></section>';
 export function teacherHTML(){if(demoOpen)return demoHTML();const r=C.roster;if(!r){queueMicrotask(refreshTeacher);return '<main id="main" class="teacher-screen" tabindex="-1"><h1>Memuat Ruang Guru…</h1></main>'}
   const rows = [...r.students].sort((a, b) =>
@@ -74,7 +87,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-v5]'
    pane.innerHTML='<p>Terima cara lain yang benar dan didukung alasan. Baca setiap skor sesuai kriteria soal.</p>'+items.map(({no,key,criterion,levels},i)=>
      `<details class="rubric-item" ${i===0?'open':''}><summary>Soal ${no} · ${esc(evaluation[i][0])}</summary>
       <p>${esc(evaluation[i][1])}</p><p><b>Alternatif jawaban dan alasan</b><br>${esc(key)}</p>
-      <p><b>Kriteria</b> · ${esc(criterion)}</p>
+      <p><b>Kriteria</b> · ${esc(criterion)} ${esc(evidenceFocus[i])}</p>
       <table class="mini-table"><thead><tr><th>Skor</th><th>Pedoman penilaian</th></tr></thead><tbody>${[4,3,2,1,0].map(n=>'<tr><th>'+n+'</th><td>'+esc(levels[n])+'</td></tr>').join('')}</tbody></table></details>`).join('');
    pane.hidden=!pane.hidden;
    b.setAttribute('aria-expanded',String(!pane.hidden));

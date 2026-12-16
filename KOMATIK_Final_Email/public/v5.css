@@ -152,3 +152,13 @@ body > div[data-netlify-deploy-id][data-netlify-site-id]{display:none!important}
 .dual-pair strong{display:block}
 .dual-pair strong:first-letter{text-transform:uppercase}
 @media(max-width:1050px){.dual-grid{grid-template-columns:minmax(0,1fr)}}
+.teacher-screen .rubric-pane .mini-table{min-width:0;width:100%;table-layout:fixed}
+.rubric-pane{min-width:0;max-width:100%}
+.rubric-pane th:first-child{width:82px;white-space:nowrap}
+.rubric-pane summary{overflow-wrap:anywhere}
+@media(max-width:640px){
+ .workspace .topbar{flex-wrap:nowrap;align-items:flex-start}
+ .workspace .top-actions{justify-content:flex-end;min-width:0}
+ .workspace .top-actions .text-size{order:-1}
+ .workspace .topbar .mobile-menu{flex-shrink:0}
+}

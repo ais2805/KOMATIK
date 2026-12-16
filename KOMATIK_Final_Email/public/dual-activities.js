@@ -58,7 +58,7 @@ export function missingDual(stage,data){
     if(stage==='a2'&&(!Array.isArray(d.evidence)||new Set(d.evidence).size!==2||d.evidence.length!==2||!d.evidence.every(v=>[[0,1],[0,2],[1,2]].some(([i,j])=>v===p.values[i]+' → '+p.values[j]))))return [p.id+'-evidence','Tandai tepat dua pasangan sebagai bukti untuk pola '+p.unit+'.'];
     if(stage==='a4'){
       for(const [i,pos] of ['keempat','kelima'].entries())if(!p.cards.map(String).includes(d['slot'+i]))return [p.id+'-slot'+i,'Pilih kartu untuk '+p.place+' '+pos+'.'];
-      if(!/^\d{1,3}$/.test(d.conclusion||'')||Number(d.conclusion)>100)return [p.id+'-conclusion','Lengkapi kesimpulan jumlah '+p.unit+' dengan bilangan cacah sampai 100.'];
+      if(!/^\d{1,3}$/.test(d.conclusion||'')||Number(d.conclusion)>100)return [p.id+'-conclusion','Lengkapi kesimpulan banyak '+p.unit+' dengan bilangan cacah sampai 100.'];
     }
   }
   return null;

@@ -55,21 +55,37 @@ if(process.env.CONTEXT==='deploy-preview' && process.env.REVIEW_ID==='12'){
    log.push([tag,role,await p.locator('h1').first().innerText()]);
  };
  await login('student');
- if(tag==='17')await shot('mode','body');
+ if(tag==='17')continue;
  if(await p.locator('[data-mode=serius]').count())await click('[data-mode=serius]');await wait(600);
  if(await p.locator('.grid.four').count())await shot('nav','.grid.four');
  if(await p.locator('.workspace').count())await shot('home','.workspace');
  if(tag==='17')continue;
- if(tag==='B')try{
+ if(tag==='A')try{
+ await go('materi');await click('[data-action=finish-material]');await wait(550);
+ for(let i=1;i<4;i++){
+   if(i===2)for(const name of ['pot','pita']){
+     await click('[name='+name+'-choice]');
+     const opt=p.locator('[name='+name+'-evidence]');await opt.first().check();await opt.last().check()
+   }else for(const name of ['pot','pita']){
+     await click('[name='+name+'-choice]');await p.fill('[name='+name+'-reason]','Simulasi');
+   }
+   await click('#dual-activity button[type=submit]');await wait(600);
+ }
+ }catch(e){log.push(String(e).slice(0,100))}
+ if(tag!=='17')try{
  for(const id of ['kuis','game','evaluasi','a4']){
  await go(id);log.push([id,await p.locator('h1').first().innerText()])}
  for(const [id,a,b] of [['pot',18,22],['pita',20,15]]){
  await click('[name='+id+'-slot0][value="'+a+'"]');await click('[name='+id+'-slot1][value="'+b+'"]');await p.fill('[name='+id+'-conclusion]',String(b))}
- await click('#dual-activity button[type=submit]');await shot('pilih','dialog');await click('dialog a[href="#evaluasi"]');await wait(300);
+ await click('#dual-activity button[type=submit]');if(tag==='A'){await wait(450);await shot('pilih','.quiz-shell')}else{await shot('pilih','dialog');await click('dialog a[href="#evaluasi"]');await wait(300);
  await go('beranda');log.push(['progres',(await p.innerText('body')).includes('1 dari 8')]);
  await click('[data-action=mode-change]');await click('[data-mode=petualangan]');await wait(400);
  log.push(['map',await p.locator('.map-pin.ready,.map-pin.done').count()]);
- await shot('peta','.island-card')
+ await shot('peta','.island-card');
+ await go('a3');await click('[name=pot-choice]');await click('[name=pita-choice]');await p.fill('[name=pot-reason]','26 karena bertambah empat');await p.fill('[name=pita-reason]','10 karena berkurang lima');
+ await click('#dual-activity button[type=submit]');await wait(650);await go('a3');await p.reload();await wait(650);
+ log.push(['reload',await p.inputValue('[name=pot-reason]')==='26 karena bertambah empat',await p.inputValue('[name=pita-reason]')==='10 karena berkurang lima']);
+ }
  }catch(e){log.push(String(e).slice(0,170))}
  await login('teacher');
  try{
