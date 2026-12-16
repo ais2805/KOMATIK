@@ -4,12 +4,12 @@ import { unlocked } from '../public/core.js';
 import { stages } from '../public/content.js';
 import { journalData, bridgeMarkup, pairingMarkup } from '../public/journey.js';
 
-test('a saved draft never unlocks the next activity until the previous activity is complete',()=>{
+test('flexible access leaves progress untouched, sequential mode respects prerequisites',()=>{
   for(const sequential of [true,false]){
     const s={done:['materi'],drafts:{a1:{page:2}},records:{a1:{initial:{data:{guess:20}}}}};
     for(let stage=1;stage<=4;stage++){
       assert.equal(unlocked('a'+stage,s,stages,sequential),true);
-      for(let later=stage+1;later<=4;later++)assert.equal(unlocked('a'+later,s,stages,sequential),false);
+      for(let later=stage+1;later<=4;later++)assert.equal(unlocked('a'+later,s,stages,sequential),!sequential);
       s.done.push('a'+stage);
     }
   }

@@ -120,3 +120,35 @@ body > div[data-netlify-deploy-id][data-netlify-site-id]{display:none!important}
 .demo-hint{display:block;margin:.3rem 0}
 .dual-error{color:#912a24}
 @media(max-width:800px){.dual-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Kontrol baca bekerja tanpa menggambar ulang formulir siswa. */
+.text-size{display:flex;align-items:center;gap:2px;background:#e1f3ee;padding:3px;border-radius:13px}
+.text-size button{color:#10584d;background:white;border:1px solid #bdd9d1;border-radius:9px;min-width:40px;min-height:40px;font:bold 17px Arial;cursor:pointer}
+.text-size button:hover,.text-size button:focus-visible{background:#156f64;color:white}
+.text-size output{font-size:14px;font-weight:bold;min-width:45px;text-align:center}
+.workspace,.workspace :is(p,legend,label,textarea,select,input,.dual-choice,.obj-row,.mini-table,.guide,.article,.stage-card h3),dialog{font-size:calc(18px * var(--scale,1));overflow-wrap:anywhere}
+.workspace :is(h1,h2),dialog h2{font-size:calc(26px * var(--scale,1));line-height:1.25}
+.workspace :is(.btn,.micro,summary,.save-note),dialog .btn,.sidebar nav a{font-size:calc(17px * var(--scale,1))}
+.workspace :is(.map-pin b,.map-lab b){font-size:calc(14px * var(--scale,1))}
+.workspace .atlas{min-width:calc(1060px * var(--scale,1))}
+.workspace .topbar{height:auto;min-height:84px;flex-wrap:wrap;gap:8px}
+.workspace .top-actions{flex-wrap:wrap}
+@media(max-width:1200px){.workspace .topbar>span{display:none}}
+@media(max-width:640px){.workspace .topbar{padding:8px;min-height:60px}.workspace .top-actions{gap:4px}.text-size output,.workspace .user-chip>span{display:none}.workspace .user-chip{padding:0}.text-size button{min-width:34px}.workspace .icon-btn{width:34px;min-width:34px}}
+.rubric-pane{width:100%;flex-basis:100%;text-align:left}
+.rubric-pane[hidden]{display:none}
+.rubric-item{padding:14px;margin:8px 0;border-radius:14px;background:#f4faf7;border:1px solid #bcdacf}
+.rubric-item summary{font-weight:bold;cursor:pointer;color:#10584d}
+.rubric-item th,.rubric-item td{vertical-align:top;white-space:normal;overflow-wrap:anywhere;padding:8px}
+.dual-panel .objects,.dual-panel .mini-objects{width:100%;grid-template-columns:repeat(10,minmax(0,29px));gap:3px}
+.dual-panel .mini-objects{grid-template-columns:repeat(5,16px)}
+.dual-panel .obj{position:relative;width:100%;height:auto;aspect-ratio:1;clip-path:none;background:var(--art) center/contain no-repeat!important}
+.dual-panel .pot{--art:url('assets/pot-koma.svg')}
+.dual-panel .pita{--art:url('assets/pita-koma.svg')}
+.dual-demo.active .different.pot{outline:2px solid #ac5000;border-radius:5px;background-color:#ffe6b3!important}
+.dual-demo.active .different.pot:after{content:'+';position:absolute;right:-2px;top:-4px;color:white;background:#a84002;border-radius:50%;font:bold 13px/14px Arial;width:14px;text-align:center}
+.dual-demo.active .different.pita:after{content:'';position:absolute;top:45%;left:-5%;width:110%;transform:rotate(-48deg);border-top:3px solid #9c2621;box-shadow:0 1px white}
+.dual-demo.active .obj:not(.different){border-radius:6px;background-color:#d9f3e6!important}
+.dual-pair strong{display:block}
+.dual-pair strong:first-letter{text-transform:uppercase}
+@media(max-width:1050px){.dual-grid{grid-template-columns:minmax(0,1fr)}}

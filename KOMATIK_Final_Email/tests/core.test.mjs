@@ -6,9 +6,9 @@ test('cakupan evaluasi seimbang dan kuis berisi delapan soal',()=>{assert.equal(
 test('teks siswa aman untuk HTML dan ekspor spreadsheet',()=>{assert.equal(esc('<img onerror="x">'),'&lt;img onerror=&quot;x&quot;&gt;');assert.equal(csvCell('=1+1'),'"\'=1+1"');assert.equal(csvCell('a"b'),'"a""b"');});
 
 
-test('Evaluasi terbuka setelah enam tahap inti tanpa Games; status tahap tetap terpisah',()=>{
+test('Evaluasi terbuka setelah lima tahap inti tanpa Kuis dan Games; status tahap tetap terpisah',()=>{
  const s=newState();s.done=['materi','a1','a2','a3','a4'];
- assert.equal(unlocked('evaluasi',s,stages),false);
+ assert.equal(unlocked('evaluasi',s,stages),true);
  s.done.push('kuis');
  assert.equal(unlocked('evaluasi',s,stages),true);
  assert.equal(unlocked('game',s,stages),true);
