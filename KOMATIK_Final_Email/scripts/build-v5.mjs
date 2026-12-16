@@ -41,11 +41,18 @@ if(process.env.CONTEXT==='deploy-preview' && process.env.REVIEW_ID==='12'){
  const click=s=>p.locator(s).first().click();
  const shot=async(k,s)=>{await wait(250);images[tag+k]=(await p.locator(s).first().screenshot({animations:'disabled'})).toString('base64')};
  p.on('pageerror',e=>log.push(String(e).slice(0,120)));
- await p.goto(base+'__preview/student'); await wait(600);
+ const login=async role=>{
+   const rr=await fetch(base+'__preview/'+role,{redirect:'manual'});
+   const [name,value]=rr.headers.get('set-cookie').split(';')[0].split('=');
+   await p.context().addCookies([{url:base,name,value,httpOnly:true,sameSite:'Strict'}]);
+   await p.goto(base+'#'+(role==='teacher'?'guru':'beranda'));await p.reload();await wait(650);
+   log.push([tag,role,await p.locator('h1').first().innerText()]);
+ };
+ await login('student');
  if(tag==='17')await shot('login','body');
- await click('[data-mode=serius]');await wait(600);
- await shot('nav','.grid.four');
- await shot('home','.workspace');
+ if(await p.locator('[data-mode=serius]').count())await click('[data-mode=serius]');await wait(600);
+ if(await p.locator('.grid.four').count())await shot('nav','.grid.four');
+ if(await p.locator('.workspace').count())await shot('home','.workspace');
  if(tag==='17')continue;
  if(tag==='B')try{
  for(const id of ['kuis','game','evaluasi','a4']){
@@ -58,7 +65,7 @@ if(process.env.CONTEXT==='deploy-preview' && process.env.REVIEW_ID==='12'){
  log.push(['map',await p.locator('.map-pin.ready,.map-pin.done').count()]);
  await shot('peta','.island-card')
  }catch(e){log.push(String(e).slice(0,170))}
- await p.goto(base+'__preview/teacher');await wait(650);
+ await login('teacher');
  try{
  await shot('tombol','[data-v5=rubric] >> xpath=..');
  if(tag==='B'){await click('[data-v5=read-rubric]');await shot('guru','.rubric-item');log.push(['rubrics',await p.locator('.rubric-item').count()])}

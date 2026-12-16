@@ -92,3 +92,29 @@ test('Rubrik khusus guru dan pengumpulan Evaluasi langsung tanpa penyelesaian se
  assert.equal(r.status,200);
  assert.deepEqual(r.body.data.done,['evaluasi']);
 });
+test('Urutan bebas, dua pola, pilihan pengayaan dan riwayat tetap utuh',async()=>{
+ const t=setup(),{s}=await student(t);
+ let state=s.body;
+ const save=async change=>{
+  const d=structuredClone(state.data);change(d);
+  const r=await t.call({action:'save',data:d,rev:state.rev},s.cookie);
+  assert.equal(r.status,200,JSON.stringify(r.body));state=r.body;
+ };
+ const format='kelas-2026-12';
+ await save(d=>{d.game.records[0]=[{answer:missions[0].key,reason:'Uji'}]});
+ await save(d=>{d.quiz.format=format;d.quiz.attempts[0]=[{response:0}]});
+ assert.deepEqual(state.data.done,[]);
+ const patterns={a4:[{slot0:'18',slot1:'22',conclusion:'22'},{slot0:'20',slot1:'15',conclusion:'15'}],
+ a3:[{choice:'Tambah 4 pot',reason:'26 karena tambah 4'},{choice:'Kurangi 5 pita',reason:'10 karena berkurang 5'}],
+ a2:[{choice:'Bertambah 4',evidence:['6 → 10','10 → 14']},{choice:'Berkurang 5',evidence:['35 → 30','30 → 25']}],
+ a1:[{choice:'18',reason:'tambah empat'},{choice:'20',reason:'kurang lima'}]};
+ for(const [stage,[pot,pita]] of Object.entries(patterns)){
+   const data={format,patterns:{pot,pita},response:'Dua pola'};
+   await save(d=>{d.records[stage]={initial:{data},revisions:[]};d.done.push(stage)});
+   assert.deepEqual(state.data.records[stage].initial.data.patterns,{pot,pita});
+ }
+ await save(d=>{const data=structuredClone(d.records.a1.initial.data);data.patterns.pita.reason='35 ke 30 berkurang lima';d.records.a1.revisions.push({data})});
+ assert.equal(state.data.records.a1.initial.data.patterns.pita.reason,'kurang lima');
+ assert.equal(state.data.records.a1.revisions.length,1);
+ assert.deepEqual(state.data.done,['a4','a3','a2','a1']);
+});
