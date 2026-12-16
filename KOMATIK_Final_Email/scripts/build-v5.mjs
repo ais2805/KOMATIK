@@ -17,7 +17,7 @@ if(process.env.CONTEXT==='deploy-preview' && process.env.REVIEW_ID==='12'){
  const run=(cmd,args)=>cp.execFileSync(cmd,args,{encoding:'utf8',maxBuffer:30000000});
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  try{
- run('npm',['install','--no-audit','--no-fund','--ignore-scripts','--prefix',temp,'playwright-core@1.51.1','@sparticuz/chromium@134.0.0']);
+ run('npm',['install','--no-audit','--no-fund','--ignore-scripts','--prefix',temp,'playwright-core@1.49.1','@sparticuz/chromium@131.0.1']);
  const req=(await import('node:module')).createRequire(temp+'/package.json');
  const chrome=req('@sparticuz/chromium');
  const browser=await req('playwright-core').chromium.launch({args:chrome.args.filter(x=>x!=='--single-process'),executablePath:await chrome.executablePath(),headless:true});
