@@ -8,7 +8,7 @@ function icons(p,n,from=n){
   return Array.from({length:n},(_,i)=>`<i aria-hidden="true" class="obj ${p.id} ${i>=from?'different':''}"></i>`).join('');
 }
 function options(p,key,values,d,images=false){
-  return `<div class="dual-options">${values.map(v=>`<label class="dual-choice"><input type="radio" name="${p.id}-${key}" value="${v}" ${String(v)===d[key]?'checked':''}>${images?`<span class="mini-objects">${icons(p,v)}</span>`:''}<span>${v}${images?' '+p.unit:''}</span></label>`).join('')}</div>`;
+  return `<div class="dual-options${images?' picture-options':''}">${values.map(v=>`<label class="dual-choice"><input type="radio" name="${p.id}-${key}" value="${v}" ${String(v)===d[key]?'checked':''}>${images?`<span class="mini-objects">${icons(p,v)}</span>`:''}<span>${v}${images?' '+p.unit:''}</span></label>`).join('')}</div>`;
 }
 function question(label,content){return `<fieldset><legend>${label}</legend>${content}</fieldset>`;}
 function written(p,label,d){
