@@ -162,3 +162,36 @@ body > div[data-netlify-deploy-id][data-netlify-site-id]{display:none!important}
  .workspace .top-actions .text-size{order:-1}
  .workspace .topbar .mobile-menu{flex-shrink:0}
 }
+
+/* Aktivitas 1: satu objek per gambar, lima per baris. */
+.dual-panel .picture-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,.65vw,12px)}
+.picture-options .dual-choice{
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;
+  position:relative;text-align:center;min-width:0;padding:9px 5px;gap:7px;
+  border-radius:12px;font-weight:700;background:white
+}
+.picture-options input{justify-self:center}
+.picture-options .mini-objects{grid-template-columns:repeat(5,minmax(0,21px));justify-content:center;gap:2px;margin:0;align-self:center}
+.picture-options .dual-choice:has(:checked){border-color:#087569;background:#e1f8f1;outline:none;box-shadow:inset 0 0 0 2px #087569}
+.picture-options .dual-choice:has(:checked)::after,.game-landscape .station.done::after{
+  content:"";position:absolute;right:8px;top:7px;width:19px;height:19px;border-radius:50%;
+  background:#087569 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10l3 3 7-7' fill='none' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E") center/contain no-repeat
+}
+.picture-options .dual-choice:has(:focus-visible){outline:3px solid #bc6d00;outline-offset:2px}
+@media(max-width:480px){
+  .picture-options .dual-choice{padding:8px 3px;font-size:calc(16px * var(--scale,1))}
+  .picture-options .mini-objects{gap:1px}
+}
+.study-panorama{container-type:inline-size}
+.learning-scene.study-panorama img{height:clamp(160px,18vw,220px);min-height:18.5cqw;object-position:56% 24%}
+@media(max-width:680px){.learning-scene.study-panorama img{height:clamp(108px,30vw,160px);object-position:76% 50%}}
+.game-landscape .station{padding:4px 8px 7px;transition:translate .18s,box-shadow .18s}
+.game-landscape .station img,.map-lab img{display:block;width:clamp(48px,4vw,58px);height:auto;margin:0 auto 2px}
+.game-landscape .station.current,.game-landscape .station:focus-visible{box-shadow:0 0 0 3px #087569,0 0 16px 5px #fff6ad}
+.map-lab{padding:5px 12px 8px;transition:translate .18s,box-shadow .18s}
+@media(hover:hover){
+  .game-landscape .station:hover,.map-lab:hover{translate:0 -3px}
+  .picture-options .dual-choice:hover{border-color:#087569}
+}
+.map-lab:active,.game-landscape .station:active{translate:0 1px}
+@media(prefers-reduced-motion:reduce){.game-landscape .station,.map-lab{transition:none;translate:none!important}}
