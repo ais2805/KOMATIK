@@ -139,7 +139,58 @@ function evaluationPage(){const e=S.evaluation;if(e.submission)return submitted(
 function review(){return `${head('Periksa sebelum mengumpulkan','Setelah dikumpulkan, jawabanmu tidak bisa diubah lagi.')}<div class="card quiz-shell">${evaluation.map((q,i)=>{const a=S.evaluation.answers[i];return `<div class="review-item"><strong>${i+1}. ${q[1]}</strong><p>${esc(a.answer||'(Jawaban masih kosong)')}<br>${esc(a.reason||'(Penjelasan masih kosong)')}</p><button class="btn soft small" data-action="eval-jump" data-index="${i}">Ubah jawaban nomor ${i+1}</button></div>`;}).join('')}<div class="button-row" style="margin-top:22px">${teacherPreview()?'':button('Kirim Evaluasi ke Guru','eval-submit')}${button('Unduh draf CSV','eval-draft-download','secondary')}</div><p class="save-note">Periksa semua jawaban sebelum mengirim. Tunggu sampai muncul pesan bahwa jawaban sudah diterima.</p></div>`;}
 function makePayload(){return {sessionId:S.sessionId,version:CONFIG.version,id:uuid(),createdAt:new Date().toISOString(),student:S.student,answers:evaluation.map((q,i)=>({indicator:q[0],question:q[1],...S.evaluation.answers[i]})),learning:{journal:journalData(S.records),activities:S.records,quiz:S.quiz,game:S.game.records,experiments:S.records.lab||[]}};}
 function submitted(){const sub=S.evaluation.submission;return `${head('Terima kasih sudah berpikir!','Jawabanmu sudah diterima dan tidak bisa diubah lagi.')}<div class="card"><img class="koma" src="assets/koma-3d-praise.webp" alt="Si KOMA memberi apresiasi"><h2>${esc(S.student.name)}</h2><p>Pengumpulan diterima server pada ${new Date(sub.payload.createdAt).toLocaleString('id-ID')}.</p><p id="submission-status">${esc(sub.emailMessage||'Guru dapat membuka dan mencetak jawaban dari Ruang Guru.')}</p><p>Nilai penalaran diperiksa guru secara manual. Poin latihan tidak menjadi nilai evaluasi.</p>${button('Lihat jawaban asli','eval-view','secondary')} ${button('Coba kirim email ke guru','eval-retry','secondary')}<p><a class="btn soft" href="#beranda">Kembali ke beranda</a></p></div>`;}
-function profile(){const d=CONFIG.developer;return `${head('Di balik KOMATIK','Dikembangkan untuk menemani murid memahami matematika.')}<article class="card profile"><div><img class="profile-photo" src="${esc(d.photo)}" alt="Foto ${esc(d.name)}"><p class="micro" style="margin-top:15px">Pengembang KOMATIK · ${esc(d.year)}</p></div><div><div class="eyebrow">PROFIL DEVELOPER</div><h1>${esc(d.name)}</h1><p>${esc(d.program)}<br>${esc(d.institution)}</p><dl><dt>Email</dt><dd><a href="mailto:${esc(d.email)}">${esc(d.email)}</a></dd><dt>WhatsApp</dt><dd>${esc(d.whatsapp)}</dd><dt>Pembimbing 1</dt><dd>${esc(d.supervisors[0])}</dd><dt>Pembimbing 2</dt><dd>${esc(d.supervisors[1])}</dd></dl><hr style="border:0;border-top:1px solid var(--line);margin:25px 0"><p>KOMATIK memadukan konten matematika interaktif dengan kegiatan berpikir komputasional untuk memfasilitasi penalaran matematis murid kelas IV SD.</p><a href="#beranda" class="btn secondary">← Kembali ke beranda</a></div></article>`;}
+function copyrightCard(){
+ const dir='assets/hak-cipta/';
+ const fields=[
+ ['Judul Ciptaan','KOMATIK: Konten Matematika Interaktif dan Komputasional'],
+ ['Jenis Ciptaan','Program Komputer'],['Nomor Pencatatan','001707732'],
+ ['Nomor Permohonan','EC002026270831'],['Tanggal Permohonan','11 Desember 2026'],
+ ['Tanggal Pengumuman Pertama','9 Desember 2026'],['Tempat Pengumuman Pertama','Kota Malang']];
+ return `<section class="card rights" aria-labelledby="rights-title">
+ <header>
+ <svg width="58" height="68" viewBox="0 0 64 76" aria-hidden="true">
+ <defs><linearGradient id="medal" x2=".8" y2="1"><stop stop-color="#af6417"/><stop offset=".28" stop-color="#fff6b0"/><stop offset=".55" stop-color="#d89022"/><stop offset=".82" stop-color="#ffe99b"/><stop offset="1" stop-color="#93510d"/></linearGradient>
+ <radialGradient id="enamel" cx=".32" cy=".22" r=".82"><stop stop-color="#44b8a2"/><stop offset="1" stop-color="#004941"/></radialGradient></defs>
+ <path d="M17 39L5 73l13-6 7 9 7-29 8 29 7-9 13 6-13-34" fill="url(#enamel)" stroke="#d2a353"/>
+ <circle cx="32" cy="30" r="29" fill="url(#medal)"/><circle cx="32" cy="30" r="25" fill="none" stroke="#945816" stroke-dasharray="1 2"/>
+ <circle cx="32" cy="30" r="21" fill="url(#enamel)" stroke="#ffefae" stroke-width="2"/>
+ <path d="M32 14l4 10 11 1-8 7 2 11-9-6-9 6 2-11-8-7 11-1z" fill="url(#medal)"/></svg>
+ <h2 id="rights-title">Hak Cipta KOMATIK</h2><span>✓ Hak Cipta Tercatat</span></header>
+ <div class="rights-grid"><div>
+ <button class="rights-cover" type="button" data-cert="open" aria-label="Buka pratinjau sertifikat"><img src="${dir}halaman-1.webp" alt="Surat Pencatatan Ciptaan KOMATIK"></button>
+ <small>Salinan publik · 2 halaman<br>Alamat dan kode QR disamarkan.</small></div>
+ <div><p>KOMATIK telah tercatat sebagai ciptaan berupa program komputer pada Direktorat Jenderal Kekayaan Intelektual, Kementerian Hukum Republik Indonesia.</p>
+ <dl>${fields.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+ <strong>Pencipta dan Pemegang Hak Cipta</strong>
+ <ol><li>Nurul Azizah</li><li>Prof. Dr. Toto Nusantara, M.Si.</li><li>Dr. Sri Rahayuningsih, M.Pd.</li></ol>
+ <div class="rights-actions"><button type="button" class="btn" data-cert="open">Lihat Sertifikat</button>
+ <a class="btn secondary" href="${dir}Sertifikat_Hak_Cipta_KOMATIK.pdf" download="Sertifikat_Hak_Cipta_KOMATIK.pdf">Unduh Sertifikat</a></div></div></div>
+ <dialog id="cert-view" aria-label="Sertifikat Hak Cipta KOMATIK">
+ <div class="rights-actions"><button data-cert="prev" aria-label="Halaman sebelumnya">←</button>
+ <span aria-live="polite"></span><button data-cert="next" aria-label="Halaman berikutnya">→</button>
+ <button data-cert="out" aria-label="Perkecil">−</button><button data-cert="in" aria-label="Perbesar">+</button>
+ <button data-cert="close" autofocus>Tutup ×</button></div>
+ <div class="cert-scroll" tabindex="0"><img alt=""></div></dialog>
+ </section>`;
+}
+document.addEventListener('click',event=>{
+ const action=event.target.closest('[data-cert]')?.dataset.cert;
+ if(!action)return;
+ const modal=document.querySelector('#cert-view'), frame=modal.querySelector('.cert-scroll'), img=frame.querySelector('img');
+ if(action==='close')return modal.close();
+ let page=Number(modal.dataset.page),zoom=Number(modal.dataset.zoom);
+ if(action==='open'){page=1;modal.showModal()}
+ if(action==='prev')page--;
+ if(action==='next')page++;
+ if(action==='in'||action==='out')zoom+=action==='in'?1:-1;
+ else {zoom=0;img.src='assets/hak-cipta/halaman-'+page+'.webp';img.alt='Salinan publik, halaman '+page;frame.scrollTo(0,0)}
+ modal.dataset.page=page;modal.dataset.zoom=zoom;
+ img.style.width=(100+zoom*50)+'%';
+ modal.querySelector('span').textContent=page+' / 2';
+ for(const [key,disabled] of Object.entries({prev:page===1,next:page===2,out:zoom===0,in:zoom===5}))
+  modal.querySelector('[data-cert="'+key+'"]').disabled=disabled;
+});
+function profile(){const d=CONFIG.developer;return `${head('Di balik KOMATIK','Dikembangkan untuk menemani murid memahami matematika.')}<article class="card profile"><div><img class="profile-photo" src="${esc(d.photo)}" alt="Foto ${esc(d.name)}"><p class="micro" style="margin-top:15px">Pengembang KOMATIK · ${esc(d.year)}</p></div><div><div class="eyebrow">PROFIL DEVELOPER</div><h1>${esc(d.name)}</h1><p>${esc(d.program)}<br>${esc(d.institution)}</p><dl><dt>Email</dt><dd><a href="mailto:${esc(d.email)}">${esc(d.email)}</a></dd><dt>WhatsApp</dt><dd>${esc(d.whatsapp)}</dd><dt>Pembimbing 1</dt><dd>${esc(d.supervisors[0])}</dd><dt>Pembimbing 2</dt><dd>${esc(d.supervisors[1])}</dd></dl><hr style="border:0;border-top:1px solid var(--line);margin:25px 0"><p>KOMATIK memadukan konten matematika interaktif dengan kegiatan berpikir komputasional untuk memfasilitasi penalaran matematis murid kelas IV SD.</p></div></article>${copyrightCard()}<a href="#beranda" class="btn secondary">← Kembali ke beranda</a>`;}
 function download(name,text,type='application/json'){const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),3000);}
 function captureForm(form){const data=Object.fromEntries(new FormData(form));form.querySelectorAll('[type=checkbox]').forEach(x=>data[x.name]=x.checked);return data;}
 function snapshotActivity(data){const id=route;const item={at:new Date().toISOString(),data:structuredClone(data)};S.records[id]??={initial:item,revisions:[],hints:[...(data.helpLog||[])]};if(S.records[id].initial!==item)S.records[id].revisions.push(item);save();}
