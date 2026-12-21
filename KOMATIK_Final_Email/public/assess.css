@@ -1,0 +1,167 @@
+#app:has(.exam) {
+  display: block;
+}
+.exam {
+  max-width: 1280px;
+  margin: auto;
+  padding: clamp(12px, 3vw, 40px);
+  overflow-wrap: anywhere;
+}
+.exam .card {
+  margin: 16px 0;
+  min-width: 0;
+}
+.exam h1,
+.exam h2 {
+  margin: 12px 0;
+}
+.exrow,
+.exam-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+.exam-strip {
+  padding: 12px;
+  background: #e4f4ec;
+  border-radius: 14px;
+}
+.exam .atlas a {
+  filter: saturate(0.55);
+  opacity: 0.95;
+}
+.exam .btn {
+  font-size: 16px;
+  min-height: 42px;
+  padding: 9px 14px;
+}
+.exam label {
+  display: block;
+  margin: 10px 0;
+}
+.exam input[type="checkbox"] {
+  width: 20px;
+  min-height: 20px;
+  height: 20px;
+  vertical-align: middle;
+}
+.exam .question {
+  max-width: 100%;
+  width: 580px;
+  display: block;
+  margin: 10px auto;
+}
+.exam .spread {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.spread > * {
+  min-width: 0;
+}
+.exam .scroll {
+  overflow: auto;
+}
+.exam td,
+.exam th {
+  padding: 9px;
+  font-size: 15px;
+}
+.exam table {
+  width: 100%;
+}
+.exam .rub {
+  width: 100%;
+}
+.exam .bar {
+  background: #e4efea;
+  border-radius: 7px;
+  height: 12px;
+  margin: 4px 0 9px;
+}
+.bar span {
+  display: block;
+  border-radius: 7px;
+  height: 100%;
+}
+.exam .tile {
+  background: #edf6f0;
+  padding: 14px;
+  border-radius: 16px;
+  flex: 1 1 130px;
+}
+.tile b {
+  display: block;
+  font-size: 24px;
+  color: #106b61;
+}
+.exam details {
+  margin: 12px 0;
+}
+.exam pre {
+  white-space: pre-wrap;
+  font: inherit;
+}
+.exam summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.exam textarea {
+  width: 100%;
+}
+@media (max-width: 760px) {
+  .exam .spread {
+    display: block;
+  }
+  .exam .btn {
+    font-size: 14px;
+  }
+  .exam h1 {
+    font-size: 27px;
+  }
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  .exam {
+    padding: 0;
+  }
+  .exam .screen,
+  .exam button,
+  .exam a {
+    display: none;
+  }
+  .exam .spread {
+    display: block;
+  }
+  .exam .card,
+  .exam .tile {
+    break-inside: avoid;
+  }
+  .exam .bar,
+  .bar span {
+    print-color-adjust: exact;
+  }
+  .exam .rub {
+    display: block;
+    max-height: 255mm;
+    object-fit: contain;
+    break-after: page;
+  }
+}
+.exam .examnav .btn {
+  padding: 4px;
+  font-size: 14px;
+  min-height: 32px;
+}
+.examnav {
+  font-size: 14px;
+}
+.exam .atlas .map-pin small {
+  font-weight: bold;
+  color: #142e36;
+}

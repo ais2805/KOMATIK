@@ -1,3 +1,4 @@
+import {gateView,teacherView,monitor} from './assess.js';
 import {activityHistoryHTML} from './activity-history.js';
 import {dualBody,readDual,missingDual} from './dual-activities.js';
 import {C,api,boot,changed,flush,loginHTML,modeHTML,syncHTML,teacherHTML} from './v5-client.js';
@@ -54,9 +55,11 @@ function render(){
    if(route==='guru')root.querySelector('form')?.insertAdjacentHTML('beforebegin','<p>Masuk untuk membuka Ruang Guru dan mencoba semua aktivitas tanpa mengikuti urutan tahap. </p>');
    return;}
  if(C.role==='teacher'){
+   if(route==='asesmen'){teacherView(root);return}
    if(route==='guru'||!location.hash){
      previewState=null;
      root.innerHTML=teacherHTML();
+     root.querySelector('h1')?.insertAdjacentHTML('afterend','<a class="btn secondary" href="#asesmen">Asesmen Awal dan Akhir</a>');
      root.querySelector('h1')?.insertAdjacentHTML('afterend','<a class="btn" href="#beranda">Pratinjau semua aktivitas</a>');
      return;
    }
@@ -71,11 +74,19 @@ function render(){
    }
  }
  if(route==='guru'){root.innerHTML='<main id="main" class="mode-screen"><h1>Ruang Guru</h1><p>Keluar dari akun siswa dahulu untuk masuk sebagai guru.</p><button class="btn" data-v5="logout">Keluar dari akun siswa</button><p><a href="#beranda">Kembali belajar</a></p></main>';return;}
+ if(C.role==='student'&&C.gate&&!C.gate.learn){
+   gateView(root,route,()=>chartedMap(stages,S,()=>false),profile);return
+ }
  if(!S.mode){root.innerHTML=modeHTML();if(teacherPreview())root.querySelector('main').insertAdjacentHTML('afterbegin',teacherBanner);return;}
 
  if(route==='guru'&&(location.hash.slice(1)||'beranda')!=='guru')clearTeacher();
  document.body.classList.toggle('no-motion',!S.settings.motion);
  root.innerHTML=`<aside class="sidebar" aria-label="Navigasi utama"><a class="brand" href="#beranda"><img src="assets/koma-3d.webp" alt=""><span><strong>KOMATIK</strong><small>Temukan pola. Ceritakan caramu.</small></span></a><div class="nav-label">RUANG BELAJAR</div><nav>${navLink('beranda','Beranda','⌂')}${navLink('materi','Materi','▤')}${navLink('aktivitas','Aktivitas','◈')}${navLink('kuis','Kuis','☆')}${navLink('game','Games','⚑')}${navLink('evaluasi','Evaluasi','✎')}${navLink('lab','Laboratorium Pola','lab')}${navLink('profil','Profil Developer','◉')}</nav><div class="sidebar-bottom"><strong>Pelan-pelan juga boleh.</strong><p>Ceritakan bagaimana kamu menemukan jawabannya.</p>${button('Cara menggunakan','help','soft small')}<a href="#guru" class="micro" style="display:block;margin-top:10px">Ruang guru</a></div></aside><div class="workspace"><header class="topbar"><button class="icon-btn mobile-menu" data-action="menu" aria-label="Buka menu">☰</button><span>Matematika interaktif & komputasional</span><div class="top-actions"><div class="text-size" role="group" aria-label="Ukuran tulisan"><button data-size="-1" aria-label="Perkecil tulisan">A−</button><button data-size="0" aria-label="Ukuran standar">A</button><button data-size="1" aria-label="Perbesar tulisan">A+</button><output>${size}%</output></div><button class="icon-btn" data-action="settings" aria-label="Pengaturan aksesibilitas">⚙</button><div class="user-chip"><span class="avatar">${S.student?'IV':'K'}</span><span><strong>${esc(S.student?.name||'Penjelajah baru')}</strong><small style="display:block">${esc(S.student?.className||'Siap belajar hari ini?')}</small></span><button class="icon-btn" data-action="session" aria-label="Kelola sesi siswa">⋯</button></div></div></header><main id="main" tabindex="-1">${page()}</main></div>`;
+ if(C.role==='student'&&C.gate){
+   root.querySelector('.sidebar nav a[href="#beranda"]')?.insertAdjacentHTML('afterend','<span class="nav-link">✓ Tes Awal</span>')
+   root.querySelector('.sidebar nav a[href="#profil"]')?.insertAdjacentHTML('beforebegin','<span class="nav-link">'+(C.gate.post?'✓':'🔒')+' Tes Akhir</span>')
+ }
+ if(C.role==='student'&&C.gate)root.querySelector('main').insertAdjacentHTML('afterbegin','<div class="exam-strip">Tes Awal ✓ &nbsp; · &nbsp; Pembelajaran dibuka &nbsp; · &nbsp; Tes Akhir '+(C.gate.post?'✓':'🔒')+'</div>')
  document.querySelector('main').dataset.page=route;
  if(route==='lab'||route==='materi'&&tab==='lab')renderLab();
  document.querySelector('#main').insertAdjacentHTML(teacherPreview()?'afterbegin':'beforeend',teacherPreview()?teacherBanner:syncHTML());document.querySelector('.top-actions').insertAdjacentHTML('afterbegin',musicControls());
@@ -310,3 +321,5 @@ document.addEventListener('click',e=>{
  btn.setAttribute('aria-pressed',String(active));
  box.querySelector('.demo-hint').textContent=active?(btn.textContent==='Pasangkan pot'?'Hitung pot bertanda +. Apakah kedua gambar menunjukkan tambahan yang sama?':'Pita yang dicoret sudah dipakai. Hitung pita yang dicoret pada tiap gambar.'):'';
 });
+
+monitor()

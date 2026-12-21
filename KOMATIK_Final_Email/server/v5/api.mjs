@@ -1,3 +1,4 @@
+import {exams} from './exams.mjs';
 import {missingDual} from '../../public/dual-activities.js';
 import {randomBytes,randomInt,createHash,createHmac,scryptSync,timingSafeEqual} from 'node:crypto';
 import {newState,normalize} from '../../public/core.js';
@@ -72,13 +73,22 @@ export function createAPI({store,env,sendEmail=async()=>({sent:false,message:'Em
  const session=o=>sessionCookie=`${cookie}=${sign({...o,exp:Date.now()+8*3600000})}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=28800`;
  const settings=await store.get('settings',{type:'json'})||{activities:true,evaluation:true};
  const load=async id=>{const st=await store.get('state/'+id,{type:'json'});return{...st,settings}};
+ const exam=a=>exams({a,b,store,write,bad,uid,hash,json})
+ const student=async(id,gate)=>{
+  const st=await load(id)
+  if(gate&&!gate.learn)st.data={...newState(),student:st.data.student,mode:st.data.mode}
+  return {role:'student',id,...st,gate}
+ }
  if(b.action==='teacher-login'){await limit('teacher|'+ip);if(!eq(hash(b.password||''),hash(env.TEACHER_PASSWORD)))bad('Kata sandi tidak sesuai.',401);session({role:'teacher',ver:hash(env.TEACHER_PASSWORD)});return json({role:'teacher'})}
  if(b.action==='student-name'){await limit('name|'+ip+'|'+String(b.presensi));const {r}=await attendanceStudent(b);return json({nama:r.profil.nama})}
  if(b.action==='student-login'&&b.presensi!==undefined){const {r}=await attendanceStudent(b);b.kode=r.profil.kode;b.kelas='IV-A';b.nama=r.profil.nama}
  if(b.action==='create-student'&&b.presensi!==undefined){const n=attendance(b);b.kode='IV-A-'+n;b.kelas='IV-A';}
- if(b.action==='student-login'){await limit('student|'+ip+'|'+norm(b.kelas)+'|'+norm(b.kode));if(!b.kode||!b.kelas||!b.nama||!b.token)bad('Keempat isian wajib diisi.');const ref=await store.get(index({kelas:norm(b.kelas),kode:norm(b.kode)}),{type:'json'}),r=ref&&await store.get('student/'+ref.id,{type:'json'});const t=String(b.token).trim().toUpperCase();if(!/^[A-Z0-9]{8}$/.test(t)||!r?.active||norm(b.nama)!==norm(r.profil.nama)||!eq(r.tokenHash,scryptSync(t,r.salt,32).toString('hex')))bad('Identitas atau token tidak sesuai.',401);session({role:'student',id:ref.id,ver:r.ver});return json({role:'student',id:ref.id,...await load(ref.id)})}
+ if(b.action==='student-login'){await limit('student|'+ip+'|'+norm(b.kelas)+'|'+norm(b.kode));if(!b.kode||!b.kelas||!b.nama||!b.token)bad('Keempat isian wajib diisi.');const ref=await store.get(index({kelas:norm(b.kelas),kode:norm(b.kode)}),{type:'json'}),r=ref&&await store.get('student/'+ref.id,{type:'json'});const t=String(b.token).trim().toUpperCase();if(!/^[A-Z0-9]{8}$/.test(t)||!r?.active||norm(b.nama)!==norm(r.profil.nama)||!eq(r.tokenHash,scryptSync(t,r.salt,32).toString('hex')))bad('Identitas atau token tidak sesuai.',401);session({role:'student',id:ref.id,ver:r.ver});return json(await student(ref.id,await exam({id:ref.id,role:'student'})))}
  if(b.action==='logout'){sessionCookie=`${cookie}=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0`;return json({ok:true})}
- const a=await auth(req);if(b.action==='session')return json(a.role==='teacher'?{role:'teacher'}:{role:'student',id:a.id,...await load(a.id)});
+ const a=await auth(req)
+ const gate=a.role==='student'||b.action?.startsWith('exam-')?await exam(a):null
+ if(gate instanceof Response)return gate
+ if(b.action==='session')return json(a.role==='teacher'?{role:'teacher'}:await student(a.id,gate));
  if(['save','submit','email'].includes(b.action)){
  if(a.role!=='student')bad('Akses siswa diperlukan.',403);const key='state/'+a.id,entry=await store.getWithMetadata(key,{type:'json'}),old=entry.data;
  if(b.action==='email'){if(!old.data.evaluation.submission)bad('Kumpulkan jawaban dahulu.');const receiptKey='email/'+a.id+'/'+old.data.evaluation.submission.payload.id;const receipt=await store.get(receiptKey,{type:'json'});if(receipt?.sent)return json(receipt);const lock=await store.getWithMetadata('lock/'+receiptKey,{type:'json'});if(lock&&Date.now()-lock.data.time<60000)bad('Pengiriman sedang diproses.',409);await write('lock/'+receiptKey,{time:Date.now()},lock?.etag);let result;try{result=await sendEmail(old.data,receiptKey)}catch{result={sent:false,message:'Jawaban tersimpan. Email belum berhasil dikirim.'}}await store.setJSON(receiptKey,result);return json(result)}
